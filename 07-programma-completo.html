@@ -248,6 +248,33 @@ a.cap .progress { font-size: .8rem; }
   .tr-ctrl .contatore { min-width: 0; }
   .esecuzione .code pre { max-height: 48vh; }
 }
+
+/* ---- revisione: pagina più larga, codice che va a capo, niente legature ---- */
+.wrap { max-width: 1280px; }
+.lead, .testo, section.card > p, section.card > ul, section.card > ol, .hero > p { max-width: 105ch; }
+code, kbd, .code, .console, .vars, .frame-t, .tabs button {
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0, "dlig" 0;
+}
+.code pre { overflow-x: hidden; }
+.code .ln { white-space: pre-wrap; overflow-wrap: break-word; padding-left: calc(4.2em + 2ch); text-indent: calc(-4.2em - 2ch); }
+.code .ln::before { text-indent: 0; }
+.code.snip pre { padding: 12px 16px 12px 0; }
+.code.snip .ln { padding-left: calc(16px + 2ch); text-indent: -2ch; }
+.affianca { grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); }
+
+/* esecuzione passo passo su schermi larghi: codice a sinistra, stato a destra */
+@media (min-width: 1100px) {
+  .tr:has(> .tr-vivo:not([hidden])) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; column-gap: 16px; }
+  .tr:has(> .tr-vivo:not([hidden])) > .code { position: sticky; top: 64px; }
+  .tr:has(> .tr-vivo:not([hidden])) > .code pre { max-height: calc(100vh - 150px); }
+  .tr > .tr-vivo { display: grid; gap: 10px; min-width: 0; }
+  .tr-vivo .tr-pan { grid-template-columns: minmax(0, 1fr); }
+}
+.tr-vivo { display: grid; gap: 10px; min-width: 0; }
+/* a capo con rientro: la continuazione parte dal rientro della riga + 4 caratteri */
+.code .ln { padding-left: calc(4.2em + var(--ind, 0ch) + 4ch); text-indent: calc(-4.2em - var(--ind, 0ch) - 4ch); }
+.code.snip .ln { padding-left: calc(16px + var(--ind, 0ch) + 4ch); text-indent: calc(-1 * (var(--ind, 0ch) + 4ch)); }
+.affianca .code { font-size: .85rem; }
 </style>
 </head>
 <body>
@@ -415,7 +442,11 @@ try {
     return righe;
   }
   function righeHtml(src) {
-    return evidenzia(src).map(function (r, i) { return '<span class="ln" data-n="' + (i + 1) + '">' + (r || " ") + "</span>"; }).join("");
+    var grezze = src.split("\n");
+    return evidenzia(src).map(function (r, i) {
+      var ind = ((grezze[i] || "").match(/^[ \t]*/)[0].replace(/\t/g, "    ")).length;
+      return '<span class="ln" style="--ind:' + ind + 'ch" data-n="' + (i + 1) + '">' + (r || " ") + "</span>";
+    }).join("");
   }
 
   function copia(testo, btn) {
