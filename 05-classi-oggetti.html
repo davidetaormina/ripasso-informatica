@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Classi e oggetti · Ripasso di Java</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<script>try{var t=localStorage.getItem("ripasso-java:tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>/* Ripasso Java: una colonna da leggere, caratteri grandi, codice con i colori di VS Code (tema scuro). */
+:root {
+  --paper: #F4F5F7; --sheet: #FFFFFF; --ink: #17202A; --ink-2: #4A5866; --rule: #D9DEE4; --rule-strong: #AEB8C3;
+  --acc: #B8470E; --acc-ink: #9A3A0A; --on-acc: #FFFFFF; --acc-soft: #FBEADF;
+  --blue: #2457B8; --blue-soft: #E3ECFB;
+  --ok: #19774A; --ok-bg: #E2F3E9; --ko: #B3261E; --ko-bg: #FBE8E6; --warn: #8F5600; --warn-bg: #FFF3D9;
+  --plus: #6A3FB5; --plus-bg: #F0EAFB; --focus: #F2A900; --mark: #FFE58A;
+  --code-bg: #1E1E1E; --code-ink: #D4D4D4; --code-gutter: #6E7681; --code-cur: #3A3D1E; --code-prev: #262C36; --code-rule: #333;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "Source Serif 4", Georgia, serif;
+  --f-ui: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-code: "JetBrains Mono", Consolas, "Cascadia Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0F1318; --sheet: #171C23; --ink: #E4E8ED; --ink-2: #A4AFBB; --rule: #2A323C; --rule-strong: #404B57;
+    --acc: #F08A4B; --acc-ink: #F6A773; --on-acc: #24110A; --acc-soft: #3A2215;
+    --blue: #8EB2FF; --blue-soft: #18243A;
+    --ok: #5ACF8E; --ok-bg: #11301F; --ko: #FF8C82; --ko-bg: #3B1714; --warn: #F2C15E; --warn-bg: #30250B;
+    --plus: #C3A6FF; --plus-bg: #251B3A; --focus: #FFC940; --mark: #5B4A10;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0F1318; --sheet: #171C23; --ink: #E4E8ED; --ink-2: #A4AFBB; --rule: #2A323C; --rule-strong: #404B57;
+  --acc: #F08A4B; --acc-ink: #F6A773; --on-acc: #24110A; --acc-soft: #3A2215;
+  --blue: #8EB2FF; --blue-soft: #18243A;
+  --ok: #5ACF8E; --ok-bg: #11301F; --ko: #FF8C82; --ko-bg: #3B1714; --warn: #F2C15E; --warn-bg: #30250B;
+  --plus: #C3A6FF; --plus-bg: #251B3A; --focus: #FFC940; --mark: #5B4A10;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 80px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.6 var(--f-ui); }
+[hidden] { display: none !important; }
+a { color: var(--acc-ink); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
+h1 { font: 700 clamp(2rem, 5.5vw, 2.8rem)/1.05 var(--f-display); }
+h2 { font: 700 1.85rem/1.15 var(--f-display); color: var(--acc-ink); }
+h3 { font: 700 1.35rem/1.2 var(--f-display); }
+h4 { font: 600 1.1rem/1.3 var(--f-ui); }
+p, ul, ol, pre { margin: 0; }
+ul, ol { padding-left: 1.3em; display: grid; gap: 6px; }
+.wrap { max-width: 900px; margin: 0 auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+main.wrap { padding-block: 22px 60px; display: grid; gap: 26px; }
+.muted { color: var(--ink-2); } .small { font-size: .88rem; }
+code { font: 500 .88em/1.4 var(--f-code); background: var(--acc-soft); color: var(--ink); padding: .05em .35em; border-radius: 5px; }
+kbd { font: 600 .82em var(--f-code); border: 1px solid var(--rule-strong); border-bottom-width: 3px; border-radius: 6px; padding: 0 .4em; background: var(--sheet); }
+
+/* barra in alto */
+.top { position: sticky; top: 0; z-index: 30; background: var(--sheet); border-bottom: 1px solid var(--rule); }
+.top-in { display: flex; align-items: center; gap: 12px; padding-block: 8px; }
+.logo { font: 700 2rem/.9 var(--f-display); color: var(--acc); padding-right: 12px; border-right: 2px solid var(--ink); text-decoration: none; }
+.brand { display: grid; line-height: 1.1; min-width: 0; }
+.brand b { font: 700 1.15rem/1.1 var(--f-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand span { font-size: .8rem; color: var(--ink-2); }
+.top-in .sp { margin-left: auto; }
+.btn { font: 600 .95rem/1.2 var(--f-ui); border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--ink); border-radius: 9px; padding: 8px 13px; cursor: pointer; text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
+.btn:hover { border-color: var(--acc); }
+.btn.pri { background: var(--acc); color: var(--on-acc); border-color: var(--acc); }
+.btn.pri:hover { filter: brightness(1.07); }
+.btn.aiuto { border-color: var(--warn); color: var(--warn); }
+.btn.out { border-color: var(--blue); color: var(--blue); }
+.btn.icon { padding: 7px 10px; }
+
+/* testata della pagina */
+.hero { display: grid; gap: 12px; }
+.eyebrow { font: 600 .8rem/1.2 var(--f-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--acc-ink); }
+.lead { font: 400 1.18rem/1.6 var(--f-body); color: var(--ink-2); }
+.progress { display: flex; gap: 12px; align-items: center; font-size: .9rem; color: var(--ink-2); }
+.bar { flex: 1; height: 10px; background: var(--rule); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--ok); border-radius: 99px; transition: width .4s; }
+.toc { list-style: none; padding: 0; display: grid; gap: 2px; counter-reset: t; }
+.toc li { counter-increment: t; }
+.toc a { display: flex; gap: 10px; padding: 5px 6px; text-decoration: none; color: var(--ink); border-radius: 6px; }
+.toc a::before { content: counter(t); font: 700 1.15rem/1.3 var(--f-display); color: var(--acc); min-width: 1.3em; }
+.toc a:hover { background: var(--acc-soft); }
+
+/* blocchi di contenuto */
+.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 22px; display: grid; gap: 16px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.card > * { min-width: 0; }
+section.card > h2 { display: flex; gap: 12px; align-items: baseline; }
+h2 .num { font: 700 1.6rem/1 var(--f-display); background: var(--acc); color: var(--on-acc); border-radius: 9px; min-width: 2.3rem; text-align: center; padding: 4px 8px; }
+.testo { font: 400 1.08rem/1.65 var(--f-body); }
+.box { border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; border-left: 5px solid; }
+.box > b:first-child { font: 700 .8rem/1.2 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; }
+.box.idea { background: var(--blue-soft); border-color: var(--blue); } .box.idea > b:first-child { color: var(--blue); }
+.box.attenzione { background: var(--warn-bg); border-color: var(--warn); } .box.attenzione > b:first-child { color: var(--warn); }
+.box.ragiona { background: var(--acc-soft); border-color: var(--acc); } .box.ragiona > b:first-child { color: var(--acc-ink); }
+.box.ok { background: var(--ok-bg); border-color: var(--ok); } .box.ok > b:first-child { color: var(--ok); }
+.box.no { background: var(--ko-bg); border-color: var(--ko); } .box.no > b:first-child { color: var(--ko); }
+table.t { border-collapse: collapse; width: 100%; font-size: .98rem; }
+table.t th, table.t td { border-bottom: 1px solid var(--rule); padding: 7px 8px; text-align: left; vertical-align: top; }
+table.t th { font: 600 .82rem/1.2 var(--f-ui); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+.scroll { overflow-x: auto; }
+.affianca { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.affianca > div { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.tag-no, .tag-si { font: 700 .8rem/1 var(--f-ui); text-transform: uppercase; letter-spacing: .08em; }
+.tag-no { color: var(--ko); } .tag-si { color: var(--ok); }
+
+/* "In più" */
+details.inpiu { border: 1px dashed var(--plus); background: var(--plus-bg); border-radius: 12px; padding: 0 16px; }
+details.inpiu > summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--plus); list-style: none; display: flex; gap: 8px; align-items: center; }
+details.inpiu > summary::-webkit-details-marker { display: none; }
+details.inpiu > summary::before { content: "+"; font: 700 1rem/1 var(--f-ui); width: 1.4em; height: 1.4em; border-radius: 50%; background: var(--plus); color: var(--sheet); display: grid; place-items: center; flex: none; }
+details.inpiu[open] > summary::before { content: "−"; }
+details.inpiu > .dentro { display: grid; gap: 14px; padding-bottom: 16px; min-width: 0; }
+.inpiu-tag { font: 700 .72rem/1 var(--f-ui); text-transform: uppercase; letter-spacing: .1em; background: var(--plus); color: var(--sheet); border-radius: 4px; padding: 3px 6px; }
+
+/* codice */
+.code { background: var(--code-bg); color: var(--code-ink); border-radius: 10px; font: 400 .9rem/1.55 var(--f-code); overflow: hidden; min-width: 0; }
+.code-head { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; background: #252526; border-bottom: 1px solid var(--code-rule); font: 500 .82rem/1.2 var(--f-ui); color: #BBB; }
+.code-head .sp { margin-left: auto; }
+.code-head .btn { background: #333; color: #EEE; border-color: #555; padding: 5px 10px; font-size: .82rem; }
+.code-head .btn:hover { border-color: var(--acc); }
+.code pre { padding: 12px 0; overflow-x: auto; font: inherit; tab-size: 4; }
+.code .ln { display: block; padding: 0 16px 0 0; white-space: pre; min-height: 1.55em; position: relative; }
+.code .ln::before { content: attr(data-n); display: inline-block; width: 3.2em; padding-right: 1em; text-align: right; color: var(--code-gutter); user-select: none; }
+.code .ln.cur { background: var(--code-cur); }
+.code .ln.cur::before { content: "→"; color: #FFD866; font-weight: 700; }
+.code .ln.prev { background: var(--code-prev); }
+.code.snip pre { padding: 12px 16px; }
+.code.snip .ln::before { display: none; }
+.tabs { display: flex; gap: 2px; }
+.tabs button { font: 500 .82rem/1.2 var(--f-code); background: transparent; border: 0; color: #999; padding: 6px 10px; border-radius: 6px 6px 0 0; cursor: pointer; border-bottom: 2px solid transparent; }
+.tabs button[aria-selected="true"] { color: #FFF; border-bottom-color: var(--acc); }
+.tabs button.qui::after { content: " ●"; color: #FFD866; }
+/* colori come VS Code Dark+ */
+.k { color: #569CD6; } .kc { color: #C586C0; } .ty { color: #4EC9B0; } .s { color: #CE9178; } .n { color: #B5CEA8; }
+.c { color: #6A9955; font-style: italic; } .fn { color: #DCDCAA; } .v { color: #9CDCFE; } .an { color: #DCDCAA; } .p { color: #D4D4D4; }
+
+/* console (output) */
+.console { background: #0C0C0C; color: #E6E6E6; border-radius: 10px; font: 400 .9rem/1.5 var(--f-code); overflow: hidden; }
+.console-head { padding: 6px 14px; background: #1F1F1F; color: #AAA; font: 500 .8rem/1.2 var(--f-ui); display: flex; gap: 8px; border-bottom: 1px solid #333; }
+.console pre { padding: 12px 14px; white-space: pre-wrap; word-break: break-word; min-height: 3em; font: inherit; }
+.console .in { color: #7EE787; font-weight: 600; }
+.console .err { color: #FF7B72; }
+.console .cursore { display: inline-block; width: .55em; background: #E6E6E6; animation: lamp 1s steps(1) infinite; }
+.console .fine { color: #8B949E; font-style: italic; }
+@keyframes lamp { 50% { opacity: 0; } }
+.legenda-in { color: var(--ok); font-weight: 600; }
+
+/* esecuzione passo passo */
+.tr { display: grid; gap: 10px; min-width: 0; }
+.tr-ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tr-ctrl input[type=range] { flex: 1 1 160px; accent-color: var(--acc); }
+.tr-ctrl .contatore { font: 600 .9rem/1 var(--f-ui); color: var(--ink-2); min-width: 7.5em; text-align: right; }
+.tr-spiega { font-size: .92rem; color: var(--ink-2); }
+.tr-nota { background: var(--acc-soft); border-radius: 10px; padding: 10px 14px; font: 400 1rem/1.5 var(--f-body); display: grid; gap: 6px; min-height: 2.6em; }
+.tr-nota .ret { font: 600 .95rem/1.4 var(--f-ui); color: var(--ok); }
+.tr-nota:empty { display: none; }
+.tr-pan { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.pan { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; align-content: start; background: var(--sheet); min-width: 0; }
+.pan > h4 { font: 700 .78rem/1.2 var(--f-ui); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); }
+.frame { border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.frame.att { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
+.frame-t { font: 600 .85rem/1.2 var(--f-code); padding: 6px 10px; background: var(--paper); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.frame-t small { font: 500 .75rem/1.2 var(--f-ui); color: var(--ink-2); }
+.frame.att .frame-t { background: var(--acc-soft); }
+.vars { width: 100%; border-collapse: collapse; font: 400 .88rem/1.35 var(--f-code); }
+.vars td { padding: 4px 10px; border-top: 1px solid var(--rule); vertical-align: top; }
+.vars td.nome { font-weight: 600; white-space: nowrap; }
+.vars td.tipo { color: var(--ink-2); font-size: .8rem; white-space: nowrap; }
+.vars td.val { word-break: break-word; }
+.vars tr.cambiata td { background: var(--mark); transition: background .6s; }
+.vuoto { font-size: .85rem; color: var(--ink-2); font-style: italic; padding: 6px 10px; }
+.arr { display: inline-flex; flex-wrap: wrap; gap: 0; vertical-align: top; }
+.arr .cella { display: grid; text-align: center; border: 1px solid var(--rule-strong); margin-left: -1px; min-width: 2.2em; }
+.arr .cella b { font-weight: 500; padding: 2px 6px; }
+.arr .cella i { font: 400 .68rem/1.2 var(--f-ui); color: var(--ink-2); border-top: 1px solid var(--rule); font-style: normal; }
+.arr .cella.cambiata b { background: var(--mark); }
+.mat { display: grid; gap: 2px; }
+.ref { font: 600 .85rem/1.2 var(--f-ui); color: var(--blue); background: var(--blue-soft); border-radius: 5px; padding: 1px 6px; white-space: nowrap; }
+.obj { border: 2px solid var(--blue); border-radius: 8px; overflow: hidden; }
+.obj-t { font: 600 .85rem/1.2 var(--f-ui); padding: 5px 10px; background: var(--blue-soft); color: var(--blue); }
+.obj.evid { box-shadow: 0 0 0 3px var(--focus); }
+.str { color: var(--acc-ink); }
+.tr-avvia { justify-self: start; }
+
+/* esercizi */
+.es { border: 2px solid var(--rule-strong); border-radius: 14px; padding: 18px; display: grid; gap: 14px; background: var(--sheet); min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.es.fatto { border-color: var(--ok); }
+.es-h { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.es-h .eyebrow { color: var(--ink-2); }
+.stelle { color: #E0A100; letter-spacing: 2px; font-size: 1.05rem; }
+.stelle s { color: var(--rule-strong); text-decoration: none; }
+.es-h label { margin-left: auto; display: flex; gap: 6px; align-items: center; font: 600 .9rem var(--f-ui); cursor: pointer; color: var(--ok); }
+.es-h input { width: 20px; height: 20px; accent-color: var(--ok); }
+.consegna { font: 400 1.08rem/1.6 var(--f-body); display: grid; gap: 10px; border-left: 4px solid var(--acc); padding-left: 14px; }
+.es-az { display: flex; flex-wrap: wrap; gap: 8px; }
+.aiuto-b { background: var(--warn-bg); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; }
+.aiuto-b > b:first-child { font: 700 .8rem/1.2 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--warn); }
+.sol { display: grid; gap: 12px; border-top: 2px dashed var(--rule-strong); padding-top: 14px; min-width: 0; }
+.sol > h4 { color: var(--ok); }
+
+/* navigazione fra le pagine */
+.pagnav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pagnav a { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--rule); background: var(--sheet); border-radius: 12px; text-decoration: none; color: var(--ink); }
+.pagnav a:hover { border-color: var(--acc); }
+.pagnav a small { color: var(--ink-2); font-size: .8rem; }
+.pagnav a b { font: 700 1.15rem/1.2 var(--f-display); color: var(--acc-ink); }
+.pagnav a.dopo { text-align: right; grid-column: 2; }
+
+/* indice */
+.capitoli { display: grid; gap: 12px; }
+a.cap { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; padding: 16px 18px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; color: var(--ink); text-decoration: none; align-items: center; }
+a.cap:hover { border-color: var(--acc); }
+a.cap .cn { grid-row: span 3; font: 700 2.4rem/1 var(--f-display); color: var(--acc); min-width: 1.4em; text-align: center; }
+a.cap b { font: 700 1.4rem/1.1 var(--f-display); }
+a.cap p { color: var(--ink-2); font-size: .97rem; }
+a.cap .progress { font-size: .8rem; }
+
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .card { padding: 16px; }
+  .es { padding: 14px; }
+  .brand span { display: none; }
+  .code { font-size: .82rem; }
+}
+@media print {
+  .top, .pagnav, .es-az, .tr-ctrl, .btn { display: none !important; }
+  body { background: #fff; }
+}
+
+/* intestazione del codice che va a capo sui telefoni; codice dell'esecuzione con altezza massima */
+.code-head { flex-wrap: wrap; row-gap: 4px; }
+.tabs { flex-wrap: wrap; }
+.tabs button { white-space: nowrap; }
+.esecuzione .code pre { max-height: min(62vh, 640px); overflow: auto; }
+.btn.tema { font-size: .85rem; white-space: nowrap; }
+.top-in .btn { white-space: nowrap; }
+@media (max-width: 560px) {
+  .code-head { padding-left: 8px; }
+  .tabs button { padding: 6px 7px; }
+  .tr-ctrl .btn.icon { padding: 7px 8px; }
+  .tr-ctrl .contatore { min-width: 0; }
+  .esecuzione .code pre { max-height: 48vh; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+<a class="logo" href="index.html" title="Indice">J</a>
+<div class="brand"><b>Classi e oggetti</b><span>Ripasso di Java</span></div>
+<a class="btn sp" href="index.html">Indice</a>
+<button class="btn tema" type="button" data-tema title="Tema chiaro/scuro">☾ Tema</button>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <span class="eyebrow">Capitolo 5 · circa 50 minuti · il più importante</span>
+  <h1>Classi e oggetti</h1>
+  <p class="lead">Finora tutto il programma stava nel <code>main</code>. Con le classi si divide il lavoro: una classe <b>tiene i dati</b> e <b>sa fare i calcoli</b> su quei dati; il <code>main</code> parla con l'utente e usa la classe.</p>
+  <div class="progress"><div class="bar"><i></i></div><span></span></div>
+  <ol class="toc">
+    <li><a href="#idea">Classe e oggetto: l'idea</a></li>
+    <li><a href="#pezzi">I pezzi di una classe</a></li>
+    <li><a href="#costruttore">Il costruttore e new</a></li>
+    <li><a href="#this">this</a></li>
+    <li><a href="#metodi">Metodi, parametri e return</a></li>
+    <li><a href="#io">Le classi non fanno input e output</a></li>
+    <li><a href="#array-classe">Una classe che contiene array</a></li>
+    <li><a href="#esercizi5">Esercizi</a></li>
+  </ol>
+</section>
+
+<section class="card" id="idea">
+  <h2><span class="num">1</span>Classe e oggetto: l'idea</h2>
+  <p class="testo">Una <b>classe</b> è un <b>progetto</b>: descrive com'è fatta una cosa e cosa sa fare. Un <b>oggetto</b> è una cosa <b>costruita</b> seguendo quel progetto. Da un progetto si costruiscono tutti gli oggetti che si vuole, e ognuno ha i <b>suoi</b> valori.</p>
+  <div class="box idea"><b>Esempio</b>
+    <p>La classe <code>ContoBancario</code> dice: "ogni conto ha un intestatario e un saldo, e si può depositare e prelevare". Il conto di Anna con 100 € e il conto di Luca con 20 € sono due <b>oggetti</b> diversi della stessa classe. Se Anna deposita, il saldo di Luca non cambia.</p>
+  </div>
+  <div class="box ragiona"><b>Ragiona da informatico: le tre domande per progettare una classe</b>
+    <ol>
+      <li><b>Cosa deve ricordare?</b> → gli <b>attributi</b> (variabili della classe).</li>
+      <li><b>Cosa serve per crearla?</b> → i parametri del <b>costruttore</b>.</li>
+      <li><b>Cosa deve saper fare o calcolare?</b> → i <b>metodi</b>.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="card" id="pezzi">
+  <h2><span class="num">2</span>I pezzi di una classe</h2>
+  <p class="testo">Ogni classe sta in un file con <b>lo stesso nome</b>: <code>ContoBancario</code> va in <code>ContoBancario.java</code>, nella stessa cartella di <code>App.java</code>. In VS Code: tasto destro sulla cartella <code>src</code> → <i>New File</i> → <code>ContoBancario.java</code>.</p>
+<pre class="java" data-numeri>
+public class ContoBancario {
+
+    // ATTRIBUTI: dichiarati fuori da ogni metodo, valgono per tutto l'oggetto
+    String intestatario;
+    double saldo;
+
+    // COSTRUTTORE: stesso nome della classe, nessun tipo di ritorno
+    public ContoBancario(String intestatario, double saldoIniziale) {
+        this.intestatario = intestatario;
+        saldo = saldoIniziale;
+    }
+
+    // METODI: quello che l'oggetto sa fare
+    public void deposita(double importo) {
+        saldo = saldo + importo;
+    }
+}
+</pre>
+  <ul>
+    <li><b>Attributi</b>: sono variabili, ma dichiarate dentro la classe e <b>fuori</b> dai metodi. Ogni oggetto ha la sua copia. Tutti i metodi della classe li possono usare.</li>
+    <li><b>Costruttore</b>: prepara l'oggetto appena nato, di solito riempiendo gli attributi con i valori ricevuti.</li>
+    <li><b>Metodi</b>: blocchi di codice con un nome, che lavorano sugli attributi.</li>
+  </ul>
+</section>
+
+<section class="card" id="costruttore">
+  <h2><span class="num">3</span>Il costruttore e new</h2>
+  <p class="testo">L'oggetto si crea nel <code>main</code> con <code>new</code>:</p>
+  <pre class="java">
+ContoBancario conto1 = new ContoBancario("Anna", 100);
+  </pre>
+  <p class="testo">Questa riga fa tre cose, in quest'ordine:</p>
+  <ol>
+    <li><code>new</code> crea in memoria un oggetto nuovo, con gli attributi ai valori di partenza (0, <code>null</code>, <code>false</code>);</li>
+    <li>chiama <b>automaticamente</b> il costruttore, passandogli <code>"Anna"</code> e <code>100</code>: il costruttore riempie gli attributi;</li>
+    <li>mette in <code>conto1</code> un <b>riferimento</b> all'oggetto, cioè una "freccia" che punta all'oggetto.</li>
+  </ol>
+  <div class="box idea"><b>Le regole del costruttore</b>
+    <ul>
+      <li>Ha <b>lo stesso nome della classe</b>, con la maiuscola.</li>
+      <li><b>Non ha tipo di ritorno</b>, nemmeno <code>void</code>. Se scrivi <code>public void ContoBancario(...)</code> diventa un metodo normale e non viene più chiamato da <code>new</code>.</li>
+      <li>Parte <b>da solo</b>, una volta sola, quando scrivi <code>new</code>. Non si chiama mai a mano.</li>
+      <li>I valori tra parentesi nel <code>new</code> devono corrispondere ai parametri del costruttore: <b>stesso numero, stesso ordine, stesso tipo</b>.</li>
+    </ul>
+  </div>
+  <p class="testo">Esegui l'esempio e guarda il riquadro <b>Oggetti creati con new</b>: compaiono due oggetti, <code>ContoBancario #1</code> e <code>#2</code>, ognuno con i suoi attributi. Le variabili <code>conto1</code> e <code>conto2</code> contengono solo la freccia che punta a loro.</p>
+  <div class="esecuzione" data-esecuzione="e05-conto" data-note="[{&quot;riga&quot;: 3, &quot;file&quot;: &quot;App.java&quot;, &quot;testo&quot;: &quot;Qui nasce il primo oggetto. Al passo successivo Java entra nel &lt;b&gt;costruttore&lt;/b&gt;, nell&#x27;altro file.&quot;}, {&quot;riga&quot;: 9, &quot;file&quot;: &quot;ContoBancario.java&quot;, &quot;testo&quot;: &quot;Siamo nel costruttore. In alto nel riquadro Variabili vedi &lt;code&gt;this = → ContoBancario #1&lt;/code&gt;: è l&#x27;oggetto che sta nascendo. I suoi attributi sono ancora &lt;code&gt;null&lt;/code&gt; e &lt;code&gt;0.0&lt;/code&gt;.&quot;}, {&quot;riga&quot;: 10, &quot;file&quot;: &quot;ContoBancario.java&quot;, &quot;testo&quot;: &quot;Copio il parametro &lt;code&gt;saldoIniziale&lt;/code&gt; nell&#x27;attributo &lt;code&gt;saldo&lt;/code&gt;. Guarda l&#x27;oggetto #1 riempirsi.&quot;}, {&quot;riga&quot;: 4, &quot;file&quot;: &quot;App.java&quot;, &quot;testo&quot;: &quot;Secondo oggetto, stessa classe, valori diversi.&quot;}, {&quot;riga&quot;: 6, &quot;file&quot;: &quot;App.java&quot;, &quot;testo&quot;: &quot;Chiamo il metodo &lt;code&gt;deposita&lt;/code&gt; &lt;b&gt;sull&#x27;oggetto&lt;/b&gt; &lt;code&gt;conto1&lt;/code&gt;: cambierà solo il saldo di Anna.&quot;}, {&quot;riga&quot;: 15, &quot;file&quot;: &quot;ContoBancario.java&quot;, &quot;testo&quot;: &quot;&lt;code&gt;saldo&lt;/code&gt; qui è l&#x27;attributo dell&#x27;oggetto su cui è stato chiamato il metodo (guarda &lt;code&gt;this&lt;/code&gt;: è il #1).&quot;}, {&quot;riga&quot;: 7, &quot;file&quot;: &quot;App.java&quot;, &quot;testo&quot;: &quot;&lt;code&gt;preleva&lt;/code&gt; restituisce un &lt;code&gt;boolean&lt;/code&gt;, che salvo in &lt;code&gt;riuscito&lt;/code&gt;.&quot;}, {&quot;riga&quot;: 20, &quot;file&quot;: &quot;ContoBancario.java&quot;, &quot;testo&quot;: &quot;30 è più di 20: il prelievo non si può fare.&quot;}, {&quot;riga&quot;: 21, &quot;file&quot;: &quot;ContoBancario.java&quot;, &quot;testo&quot;: &quot;&lt;code&gt;return&lt;/code&gt; fa uscire &lt;b&gt;subito&lt;/b&gt; dal metodo e consegna il valore a chi l&#x27;ha chiamato. Le righe 23 e 24 non vengono eseguite.&quot;}, {&quot;riga&quot;: 12, &quot;file&quot;: &quot;App.java&quot;, &quot;testo&quot;: &quot;Dal &lt;code&gt;main&lt;/code&gt; posso leggere un attributo con il punto: &lt;code&gt;conto2.intestatario&lt;/code&gt;.&quot;}]"></div>
+</section>
+
+<section class="card" id="this">
+  <h2><span class="num">4</span>this</h2>
+  <p class="testo"><code>this</code> vuol dire <b>"l'oggetto stesso"</b>, quello su cui si sta lavorando. Serve soprattutto nel costruttore, quando il parametro ha <b>lo stesso nome</b> dell'attributo:</p>
+  <pre class="java">
+public ContoBancario(String intestatario, double saldoIniziale) {
+    this.intestatario = intestatario;   // attributo = parametro
+    saldo = saldoIniziale;              // nomi diversi: this non serve
+}
+  </pre>
+  <p class="testo">Dentro il costruttore, <code>intestatario</code> da solo indica il <b>parametro</b> (vince il più vicino). <code>this.intestatario</code> indica l'<b>attributo</b> dell'oggetto. Se dimentichi <code>this</code>, il parametro viene copiato in sé stesso e l'attributo resta vuoto. Il compilatore non segnala niente:</p>
+  <div class="esecuzione" data-esecuzione="e05-senza-this" data-note="[{&quot;riga&quot;: 6, &quot;file&quot;: &quot;Prodotto.java&quot;, &quot;testo&quot;: &quot;Senza &lt;code&gt;this&lt;/code&gt;, &lt;code&gt;nome = nome&lt;/code&gt; copia il parametro in sé stesso. Guarda l&#x27;oggetto #1 al passo dopo: &lt;code&gt;nome&lt;/code&gt; è ancora &lt;code&gt;null&lt;/code&gt;.&quot;}, {&quot;riga&quot;: 7, &quot;file&quot;: &quot;Prodotto.java&quot;, &quot;testo&quot;: &quot;Con &lt;code&gt;this&lt;/code&gt; invece l&#x27;attributo &lt;code&gt;prezzo&lt;/code&gt; viene riempito.&quot;}, {&quot;riga&quot;: 4, &quot;file&quot;: &quot;App.java&quot;, &quot;testo&quot;: &quot;Risultato: stampa &lt;code&gt;null costa 1.5&lt;/code&gt;.&quot;}]"></div>
+</section>
+
+<section class="card" id="metodi">
+  <h2><span class="num">5</span>Metodi, parametri e return</h2>
+<pre class="java">
+public  double  media  (int quanti)  {  ...  return risultato;  }
+//  |     |       |          |                       |
+//  |     |       |          |                       +-- il valore restituito (deve essere double)
+//  |     |       |          +-- parametri: valori che il metodo riceve da fuori
+//  |     |       +-- nome del metodo
+//  |     +-- tipo di ritorno: cosa restituisce (void = niente)
+//  +-- visibilità: public = si può usare da altre classi
+</pre>
+  <div class="affianca">
+    <div><h4>Metodo void</h4><p>Fa qualcosa (per esempio cambia un attributo) e non restituisce niente. Si chiama da solo:</p>
+      <pre class="java">conto1.deposita(50);</pre></div>
+    <div><h4>Metodo con return</h4><p>Calcola un valore e lo restituisce. Il valore va <b>usato</b>: salvato in una variabile, stampato o messo in un <code>if</code>:</p>
+      <pre class="java">
+double s = conto1.getSaldo();
+System.out.println(conto1.getSaldo());
+if (conto2.preleva(30)) { ... }
+      </pre></div>
+  </div>
+  <ul>
+    <li>Un metodo si chiama con <b>oggetto, punto, nome, parentesi</b>: <code>conto1.deposita(50)</code>. Le parentesi ci vogliono sempre, anche senza parametri: <code>conto1.getSaldo()</code>.</li>
+    <li>I <b>parametri</b> sono variabili che nascono quando il metodo parte e muoiono quando finisce. Ricevono i valori scritti tra parentesi nella chiamata.</li>
+    <li>Le variabili dichiarate dentro un metodo (<b>variabili locali</b>) esistono solo lì. Gli <b>attributi</b> invece restano finché esiste l'oggetto.</li>
+    <li>Un metodo con tipo di ritorno deve arrivare <b>sempre</b> a un <code>return</code>, altrimenti c'è l'errore <i>missing return statement</i>.</li>
+  </ul>
+  <details class="inpiu"><summary><span class="inpiu-tag">In più</span> private, getter e setter</summary><div class="dentro">
+    <p>Nelle classi fatte bene gli attributi si dichiarano <code>private</code>: così dall'esterno nessuno li può cambiare a caso (per esempio mettere un saldo negativo). Per leggerli si scrive un metodo <b>getter</b>, per modificarli un <b>setter</b> che può controllare il valore:</p>
+    <pre class="java">
+private double saldo;
+
+public double getSaldo() {
+    return saldo;
+}
+
+public void setSaldo(double saldo) {
+    if (saldo &gt;= 0) {
+        this.saldo = saldo;
+    }
+}
+    </pre>
+    <p>Con <code>private</code>, dal <code>main</code> non si può più scrivere <code>conto1.saldo</code>: si deve usare <code>conto1.getSaldo()</code>. Questo principio si chiama <b>incapsulamento</b>.</p>
+  </div></details>
+</section>
+
+<section class="card" id="io">
+  <h2><span class="num">6</span>Le classi non fanno input e output</h2>
+  <p class="testo">Questa è una regola importante. Una classe che <b>modella</b> qualcosa (un conto, una lista di persone, un magazzino) di solito <b>non</b> usa né <code>Scanner</code> né <code>System.out</code>. Riceve i dati già pronti (dal costruttore o come parametri) e <b>restituisce</b> i risultati con <code>return</code>. Leggere dalla tastiera e stampare è il lavoro di <code>App</code> (il <code>main</code>).</p>
+  <div class="affianca">
+    <div><span class="tag-no">✗ Così no</span>
+<pre class="java">
+public class Lista {
+    String[] nomi;
+
+    public Lista(int n, Scanner tastiera) {
+        nomi = new String[n];
+        for (int i = 0; i &lt; n; i++) {
+            nomi[i] = tastiera.nextLine();
+        }
+    }
+
+    public void media() {
+        ...
+        System.out.println(media);
+    }
+}
+</pre></div>
+    <div><span class="tag-si">✓ Così sì</span>
+<pre class="java">
+public class Lista {
+    String[] nomi;
+    int[] eta;
+
+    public Lista(String[] nomi, int[] eta) {
+        this.nomi = nomi;
+        this.eta = eta;
+    }
+
+    public double media() {
+        ...
+        return media;
+    }
+}
+</pre></div>
+  </div>
+  <div class="box ragiona"><b>Perché?</b>
+    <ul>
+      <li><b>Riuso</b>: la classe di destra funziona con qualsiasi programma: uno che legge da tastiera, uno che legge da file, un'app con le finestre. Quella di sinistra funziona solo con la tastiera e il terminale.</li>
+      <li><b>Ognuno fa una cosa sola</b>: se l'output è sbagliato guardi in <code>App</code>, se il calcolo è sbagliato guardi nella classe.</li>
+      <li><b>Flessibilità</b>: con <code>return</code>, chi chiama decide cosa fare del risultato: stamparlo, confrontarlo, usarlo in un altro calcolo.</li>
+    </ul>
+  </div>
+  <div class="box idea"><b>Lo schema da seguire</b>
+    <ol>
+      <li><code>App</code> chiede i dati con lo Scanner e riempie gli array;</li>
+      <li><code>App</code> crea l'oggetto con <code>new</code>, passando gli array al costruttore;</li>
+      <li><code>App</code> chiama i metodi dell'oggetto e <b>stampa</b> quello che restituiscono.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="card" id="array-classe">
+  <h2><span class="num">7</span>Una classe che contiene array</h2>
+  <p class="testo">Questo è lo schema che si usa più spesso: la classe riceve <b>array paralleli già pieni</b> nel costruttore e ha metodi che calcolano qualcosa su di essi. Un metodo può anche chiamare un altro metodo della stessa classe: <code>media()</code> qui usa <code>totaleGol()</code>.</p>
+  <div class="esecuzione" data-esecuzione="e05-squadra" data-note="[{&quot;riga&quot;: 3, &quot;file&quot;: &quot;App.java&quot;, &quot;testo&quot;: &quot;Un array scritto già pieno, con le graffe. Java conta da solo che ha 3 caselle.&quot;}, {&quot;riga&quot;: 6, &quot;file&quot;: &quot;App.java&quot;, &quot;testo&quot;: &quot;Passo gli array al costruttore. Non vengono copiati: l&#x27;oggetto riceve una freccia agli &lt;b&gt;stessi&lt;/b&gt; array.&quot;}, {&quot;riga&quot;: 7, &quot;file&quot;: &quot;Squadra.java&quot;, &quot;testo&quot;: &quot;L&#x27;attributo &lt;code&gt;giocatori&lt;/code&gt; ora punta allo stesso array che c&#x27;è nel &lt;code&gt;main&lt;/code&gt;.&quot;}, {&quot;riga&quot;: 8, &quot;file&quot;: &quot;App.java&quot;, &quot;testo&quot;: &quot;Il metodo restituisce un &lt;code&gt;int&lt;/code&gt;, che viene subito attaccato al testo e stampato.&quot;}, {&quot;riga&quot;: 20, &quot;file&quot;: &quot;Squadra.java&quot;, &quot;testo&quot;: &quot;&lt;code&gt;media()&lt;/code&gt; chiama &lt;code&gt;totaleGol()&lt;/code&gt; sullo stesso oggetto (sarebbe come scrivere &lt;code&gt;this.totaleGol()&lt;/code&gt;). Guarda il riquadro Variabili: i metodi si \&quot;impilano\&quot; uno sopra l&#x27;altro.&quot;}, {&quot;riga&quot;: 11, &quot;file&quot;: &quot;App.java&quot;, &quot;testo&quot;: &quot;Il metodo restituisce una &lt;b&gt;posizione&lt;/b&gt;. Con quella posizione il &lt;code&gt;main&lt;/code&gt; prende il nome e i gol dagli array paralleli.&quot;}]"></div>
+</section>
+
+<section class="card" id="esercizi5">
+  <h2><span class="num">8</span>Esercizi</h2>
+  <p class="testo">Per ogni esercizio crea <b>due file</b> nella stessa cartella: <code>App.java</code> con il <code>main</code> e il file della classe.</p>
+
+  <section class="es" id="c-rettangolo"><div class="es-h"><span class="stelle" title="Difficoltà 1 su 3">★<s>★★</s></span><h3>La classe Rettangolo</h3><label><input type="checkbox"> Fatto</label></div><div class="consegna">
+      <p>Crea la classe <code>Rettangolo</code> con gli attributi <code>base</code> e <code>altezza</code> (double), un costruttore che li riceve, e i metodi:</p>
+      <ul><li><code>double area()</code></li><li><code>double perimetro()</code></li><li><code>boolean isQuadrato()</code>: vero se base e altezza sono uguali</li></ul>
+      <p>Nel <code>main</code> chiedi base e altezza, crea il rettangolo e stampa area e perimetro. Se è un quadrato, stampalo.</p>
+    </div><div class="es-az"><button class="btn out b-out" type="button">Mostra output atteso</button><button class="btn aiuto b-aiuto" type="button">Aiuto</button></div><div class="es-output" hidden><div class="console" data-output="s05-rettangolo"><div class="console-head">Output atteso · <span style="color:#7EE787">in verde</span>: quello che scrivi tu da tastiera</div><pre></pre></div></div><div class="aiuto-b" hidden><b>Aiuto 1</b><p>Rispondi alle tre domande: cosa ricorda (base, altezza), cosa serve per crearlo (base e altezza), cosa sa calcolare (area, perimetro, se è quadrato). Nessun <code>Scanner</code> e nessun <code>println</code> dentro <code>Rettangolo</code>!</p></div><div class="aiuto-b" hidden><b>Aiuto 2</b><p>Il costruttore: <code>public Rettangolo(double base, double altezza) { this.base = base; this.altezza = altezza; }</code>. I metodi fanno solo <code>return</code> del calcolo, per esempio <code>return base * altezza;</code>.</p></div><div class="aiuto-b" hidden><b>Aiuto 3</b><p><code>isQuadrato</code> può restituire direttamente il confronto: <code>return base == altezza;</code>. Nel main: <code>Rettangolo r = new Rettangolo(base, altezza);</code> e poi <code>if (r.isQuadrato()) { ... }</code>.</p></div><div class="sol" hidden><h4>Soluzione</h4><p class="small muted">Copiala in VS Code solo dopo averci provato: premi <b>Copia</b>, incolla in un file con lo stesso nome della classe e premi Run. Con <b>Esegui passo passo</b> vedi cosa fa il computer riga per riga.</p><div class="esecuzione" data-esecuzione="s05-rettangolo" data-note="[]"></div></div></section>
+
+  <section class="es" id="c-pagella"><div class="es-h"><span class="stelle" title="Difficoltà 2 su 3">★★<s>★</s></span><h3>La classe Pagella</h3><label><input type="checkbox"> Fatto</label></div><div class="consegna">
+      <p>Nel <code>main</code> chiedi quante materie inserire, poi per ognuna il nome e il voto (intero), salvandoli in due array paralleli.</p>
+      <p>Crea la classe <code>Pagella</code> che riceve i due array nel costruttore e ha i metodi:</p>
+      <ul><li><code>double media()</code>: la media dei voti</li><li><code>int insufficienze()</code>: quanti voti sono sotto il 6</li></ul>
+      <p>Il <code>main</code> stampa la media e il numero di insufficienze.</p>
+    </div><div class="es-az"><button class="btn out b-out" type="button">Mostra output atteso</button><button class="btn aiuto b-aiuto" type="button">Aiuto</button></div><div class="es-output" hidden><div class="console" data-output="s05-pagella"><div class="console-head">Output atteso · <span style="color:#7EE787">in verde</span>: quello che scrivi tu da tastiera</div><pre></pre></div></div><div class="aiuto-b" hidden><b>Aiuto 1</b><p>Attributi: <code>String[] materie;</code> e <code>int[] voti;</code>. Costruttore: <code>public Pagella(String[] materie, int[] voti)</code> con due <code>this.</code>.</p></div><div class="aiuto-b" hidden><b>Aiuto 2</b><p><code>media()</code> è lo schema somma + cast: <code>return (double) somma / voti.length;</code>. <code>insufficienze()</code> è lo schema del contatore con <code>if (voti[i] &lt; 6)</code>.</p></div><div class="aiuto-b" hidden><b>Aiuto 3</b><p>Nel main ricorda i <code>tastiera.nextLine();</code> dopo aver letto il numero di materie e dopo ogni voto, perché poi leggi un nome con <code>nextLine</code>.</p></div><div class="sol" hidden><h4>Soluzione</h4><p class="small muted">Copiala in VS Code solo dopo averci provato: premi <b>Copia</b>, incolla in un file con lo stesso nome della classe e premi Run. Con <b>Esegui passo passo</b> vedi cosa fa il computer riga per riga.</p><div class="esecuzione" data-esecuzione="s05-pagella" data-note="[]"></div><details class="inpiu"><summary><span class="inpiu-tag">In più</span> Stampare la media con 2 decimali: printf</summary><div class="dentro"><p><code>System.out.printf("Media: %.2f%n", media);</code> stampa il numero con 2 cifre dopo la virgola. <code>%.2f</code> è il posto dove va il numero, <code>%n</code> va a capo. Con il computer in italiano esce con la virgola: <code>6,33</code>.</p><div class="esecuzione" data-esecuzione="s05-pagella-plus" data-note="[]"></div></div></details></div></section>
+</section>
+
+<nav class="pagnav"><a href="04-array.html"><small>← Indietro</small><b>Array</b></a><a class="dopo" href="06-metodi-array.html"><small>Avanti →</small><b>Metodi che restituiscono array</b></a></nav>
+</main>
+<script type="application/octet-stream" id="dati-esecuzioni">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</script>
+<script>(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var CHIAVE = "ripasso-java:";
+  function salva(k, v) { try { localStorage.setItem(CHIAVE + k, v); } catch (e) {} }
+  function leggi(k) { try { return localStorage.getItem(CHIAVE + k); } catch (e) { return null; } }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  /* ---------- tema ---------- */
+  var tema = leggi("tema");
+  if (tema) document.documentElement.setAttribute("data-theme", tema);
+  $$("[data-tema]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var scuro = document.documentElement.getAttribute("data-theme") === "dark" ||
+        (!document.documentElement.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+      var t = scuro ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+      salva("tema", t);
+    });
+  });
+
+  /* ---------- evidenziazione Java ---------- */
+  var KW = {}, CTRL = {};
+  "abstract boolean byte char class double extends final float implements import instanceof int interface long new package private protected public short static super this throws void var enum null true false".split(" ").forEach(function (w) { KW[w] = 1; });
+  "if else for while do return break continue try catch finally throw switch case default".split(" ").forEach(function (w) { CTRL[w] = 1; });
+  var RE = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\\n])*")|('(?:\\.|[^'\\\n])*')|(\b\d+(?:\.\d+)?[dDfFlL]?\b)|(@\w+)|([A-Za-z_$][\w$]*)|(\n)|([ \t]+)|([^\s\w])/g;
+  function evidenzia(src) {
+    var righe = [""], m;
+    RE.lastIndex = 0;
+    function metti(cls, testo) {
+      var pezzi = testo.split("\n");
+      pezzi.forEach(function (p, i) {
+        if (i > 0) righe.push("");
+        if (p) righe[righe.length - 1] += cls ? '<span class="' + cls + '">' + esc(p) + "</span>" : esc(p);
+      });
+    }
+    while ((m = RE.exec(src))) {
+      if (m[1]) metti("c", m[1]);
+      else if (m[2] || m[3]) metti("s", m[2] || m[3]);
+      else if (m[4]) metti("n", m[4]);
+      else if (m[5]) metti("an", m[5]);
+      else if (m[6]) {
+        var w = m[6], dopo = src.slice(RE.lastIndex).match(/^\s*(\S)/), cls = "v";
+        if (CTRL[w]) cls = "kc";
+        else if (KW[w]) cls = "k";
+        else if (dopo && dopo[1] === "(") cls = "fn";
+        else if (/^[A-Z]/.test(w)) cls = /^[A-Z0-9_]+$/.test(w) && w.length > 1 ? "v" : "ty";
+        metti(cls, w);
+      } else if (m[7]) righe.push("");
+      else metti(m[9] ? "p" : "", m[8] || m[9]);
+    }
+    if (righe.length > 1 && righe[righe.length - 1] === "") righe.pop();
+    return righe;
+  }
+  function righeHtml(src) {
+    return evidenzia(src).map(function (r, i) { return '<span class="ln" data-n="' + (i + 1) + '">' + (r || " ") + "</span>"; }).join("");
+  }
+
+  function copia(testo, btn) {
+    function fatto() { var t = btn.textContent; btn.textContent = "Copiato ✓"; setTimeout(function () { btn.textContent = t; }, 1500); }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(testo).then(fatto, vecchio);
+    else vecchio();
+    function vecchio() {
+      var ta = document.createElement("textarea");
+      ta.value = testo; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); fatto(); } catch (e) {}
+      ta.remove();
+    }
+  }
+
+  /* frammenti di codice statici */
+  $$("pre.java").forEach(function (pre) {
+    var src = pre.textContent.replace(/^\n/, "").replace(/\s+$/, "");
+    var box = document.createElement("div");
+    var numeri = pre.hasAttribute("data-numeri");
+    box.className = "code" + (numeri ? "" : " snip");
+    var titolo = pre.getAttribute("data-titolo");
+    var head = "";
+    if (titolo || pre.hasAttribute("data-copia")) {
+      head = '<div class="code-head"><span>' + esc(titolo || "") + '</span><span class="sp"></span>' +
+        (pre.hasAttribute("data-copia") ? '<button class="btn" type="button">Copia</button>' : "") + "</div>";
+    }
+    box.innerHTML = head + "<pre>" + righeHtml(src) + "</pre>";
+    pre.replaceWith(box);
+    var b = $(".code-head .btn", box);
+    if (b) b.addEventListener("click", function () { copia(src, b); });
+  });
+
+  /* ---------- output della console ---------- */
+  function consoleHtml(t) {
+    var h = "", i = 0, stato = null;
+    for (; i < t.length; i++) {
+      var c = t.charCodeAt(i);
+      if (c === 1) { h += '<span class="in">'; continue; }
+      if (c === 3) { h += '<span class="err">'; continue; }
+      if (c === 2 || c === 4) { h += "</span>"; continue; }
+      h += esc(t[i]);
+    }
+    if ((t.split("\u0001").length) > (t.split("\u0002").length)) h += "</span>";
+    if ((t.split("\u0003").length) > (t.split("\u0004").length)) h += "</span>";
+    return h;
+  }
+
+  /* ---------- dati delle esecuzioni (gzip + base64) ---------- */
+  var datiPromessa = null;
+  function dati() {
+    if (datiPromessa) return datiPromessa;
+    var el = $("#dati-esecuzioni");
+    if (!el) return (datiPromessa = Promise.resolve({}));
+    var bin = Uint8Array.from(atob(el.textContent.trim()), function (c) { return c.charCodeAt(0); });
+    var ds = new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return (datiPromessa = new Response(ds).text().then(JSON.parse));
+  }
+
+  /* ---------- formattazione dei valori ---------- */
+  function val(v, prec) {
+    if (!v) return "";
+    switch (v.t) {
+      case "null": return '<span class="k">null</span>';
+      case "String": return '<span class="str">"' + esc(v.v) + '"</span>';
+      case "char": return "<span class=\"str\">'" + esc(v.v) + "'</span>";
+      case "array":
+        if (v.c.indexOf("[][]") >= 0) {
+          return '<span class="mat">' + v.v.map(function (r, i) { return val(r, prec && prec.v && prec.v[i]); }).join("") + "</span>";
+        }
+        if (!v.v.length) return '<span class="muted">vuoto (length 0)</span>';
+        return '<span class="arr">' + v.v.map(function (x, i) {
+          var p = prec && prec.v && prec.v[i];
+          var cam = p && JSON.stringify(p) !== JSON.stringify(x);
+          return '<span class="cella' + (cam ? " cambiata" : "") + '"><b>' + val(x) + "</b><i>" + i + "</i></span>";
+        }).join("") + (v.len > v.v.length ? " …" : "") + "</span>";
+      case "list":
+        return "ArrayList " + (v.v.length ? '<span class="arr">' + v.v.map(function (x, i) {
+          return '<span class="cella"><b>' + val(x) + "</b><i>" + i + "</i></span>";
+        }).join("") + "</span>" : '<span class="muted">vuota (size 0)</span>');
+      case "ref": return '<span class="ref" data-ref="' + v.id + '">→ ' + esc(v.c) + " #" + v.id + "</span>";
+      case "obj": return '<span class="muted">(oggetto ' + esc(v.c) + ")</span>";
+      default: return esc(v.v);
+    }
+  }
+  function tipoCorto(t) { return t.replace(/^java\.(lang|util)\./, ""); }
+  function nomeMetodo(f) {
+    if (f.m === "<init>") return "costruttore " + f.c;
+    if (f.m === "main") return f.c + ".main";
+    return (f.c ? f.c + "." : "") + f.m + "()";
+  }
+
+  /* ---------- esecuzione passo passo ---------- */
+  function Esecuzione(el, d) {
+    var self = this;
+    var note = [];
+    try { note = JSON.parse(el.getAttribute("data-note") || "[]"); } catch (e) {}
+    var files = Object.keys(d.files);
+    var fileMain = d.main + ".java";
+    if (files.indexOf(fileMain) > 0) { files.splice(files.indexOf(fileMain), 1); files.unshift(fileMain); }
+    var passi = d.steps.slice();
+    passi.push({ fine: true, o: d.output.length, f: passi.length ? passi[passi.length - 1].f : fileMain, stack: [], heap: {} });
+    var i = -1, tab = files[0];
+    var soloCodice = el.hasAttribute("data-solo-codice");
+
+    el.innerHTML =
+      '<div class="tr">' +
+      '<div class="code"><div class="code-head"><div class="tabs" role="tablist"></div><span class="sp"></span><button class="btn" type="button" data-copia>Copia</button></div><pre></pre></div>' +
+      (soloCodice ? "" :
+      '<button class="btn pri tr-avvia" type="button">▶ Esegui passo passo</button>' +
+      '<div class="tr-vivo" hidden>' +
+      '<div class="tr-ctrl"><button class="btn icon" data-v="0" title="Dall\'inizio" type="button">⏮</button>' +
+      '<button class="btn icon" data-v="-1" title="Indietro (freccia sinistra)" type="button">◀ Indietro</button>' +
+      '<button class="btn pri" data-v="1" title="Avanti (freccia destra)" type="button">Avanti ▶</button>' +
+      '<button class="btn icon" data-v="9" title="Fino alla fine" type="button">⏭</button>' +
+      '<input type="range" min="0" value="0" aria-label="Passo"><span class="contatore"></span></div>' +
+      '<p class="tr-spiega">La riga con la freccia <b>→</b> è quella che il computer <b>sta per eseguire</b>. Le variabili mostrano i valori <b>prima</b> di quella riga; in giallo quelle appena cambiate. Puoi usare anche le frecce ← → della tastiera.</p>' +
+      '<div class="tr-nota" aria-live="polite"></div>' +
+      '<div class="tr-pan"><div class="pan tr-vars"><h4>Variabili</h4><div></div></div><div class="pan tr-heap"><h4>Oggetti creati con new</h4><div></div></div></div>' +
+      '<div class="console"><div class="console-head">Terminale (output)</div><pre></pre></div>' +
+      "</div>") + "</div>";
+
+    var tabs = $(".tabs", el), pre = $(".code pre", el);
+    files.forEach(function (f) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = f; b.setAttribute("role", "tab");
+      b.addEventListener("click", function () { tab = f; disegnaCodice(); });
+      tabs.appendChild(b);
+    });
+    var cache = {};
+    function disegnaCodice() {
+      if (!cache[tab]) cache[tab] = righeHtml(d.files[tab].replace(/\s+$/, ""));
+      pre.innerHTML = cache[tab];
+      $$("button", tabs).forEach(function (b) { b.setAttribute("aria-selected", b.textContent === tab); });
+      $(".code-head [data-copia]", el).textContent = files.length > 1 ? "Copia " + tab : "Copia";
+      segna();
+    }
+    $(".code-head [data-copia]", el).addEventListener("click", function (e) { copia(d.files[tab], e.currentTarget); });
+    function segna() {
+      $$(".ln.cur, .ln.prev", pre).forEach(function (x) { x.classList.remove("cur", "prev"); });
+      $$("button", tabs).forEach(function (b) { b.classList.remove("qui"); });
+      if (i < 0) return;
+      var p = passi[i];
+      $$("button", tabs).forEach(function (b) { if (b.textContent === p.f && !p.fine) b.classList.add("qui"); });
+      if (p.fine) return;
+      if (p.f === tab) {
+        var r = pre.children[p.l - 1];
+        if (r) {
+          r.classList.add("cur");
+          var box = pre.getBoundingClientRect(), rb = r.getBoundingClientRect();
+          if (rb.top < box.top || rb.bottom > box.bottom) pre.scrollTop += rb.top - box.top - 60;
+        }
+      }
+      var q = passi[i - 1];
+      if (q && !q.fine && q.f === tab && !(q.l === p.l && q.f === p.f)) {
+        var rp = pre.children[q.l - 1];
+        if (rp) rp.classList.add("prev");
+      }
+    }
+    disegnaCodice();
+    if (soloCodice) return;
+
+    var vivo = $(".tr-vivo", el), range = $("input[type=range]", el), cont = $(".contatore", el);
+    range.max = passi.length - 1;
+    $(".tr-avvia", el).addEventListener("click", function (e) {
+      e.currentTarget.hidden = true; vivo.hidden = false; vai(0);
+      $('[data-v="1"]', el).focus();
+    });
+    $$(".tr-ctrl [data-v]", el).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var v = +b.getAttribute("data-v");
+        vai(v === 0 ? 0 : v === 9 ? passi.length - 1 : i + v);
+      });
+    });
+    range.addEventListener("input", function () { vai(+range.value); });
+    el.addEventListener("keydown", function (e) {
+      if (vivo.hidden || e.target.tagName === "INPUT" && e.target.type !== "range") return;
+      if (e.key === "ArrowRight") { vai(i + 1); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { vai(i - 1); e.preventDefault(); }
+    });
+
+    function vai(n) {
+      n = Math.max(0, Math.min(passi.length - 1, n));
+      i = n;
+      var p = passi[i];
+      if (!p.fine && p.f !== tab) tab = p.f, disegnaCodice(); else segna();
+      range.value = i;
+      cont.textContent = p.fine ? "fine" : "passo " + (i + 1) + " di " + (passi.length - 1);
+      // nota
+      var nota = "";
+      if (p.ret) nota += '<div class="ret">↩ ' + esc(p.ret.m.replace(/^.*\./, "")) + "() ha restituito " + val(p.ret.v) + "</div>";
+      if (p.fine) nota += "<div>Il programma è finito: il metodo <code>main</code> è arrivato all'ultima parentesi graffa.</div>";
+      else note.forEach(function (n) {
+        if (n.riga === p.l && (!n.file || n.file === p.f)) nota += "<div>" + n.testo + "</div>";
+      });
+      $(".tr-nota", el).innerHTML = nota;
+      // variabili
+      var prec = passi[i - 1];
+      var vh = "";
+      var stack = p.stack.slice().reverse();
+      if (!stack.length) vh = '<div class="vuoto">Nessun metodo in esecuzione.</div>';
+      stack.forEach(function (f, k) {
+        var depth = p.stack.length - 1 - k;
+        var pf = prec && prec.stack[depth] && prec.stack[depth].m === f.m && prec.stack[depth].c === f.c ? prec.stack[depth] : null;
+        var pv = {};
+        if (pf) pf.vars.forEach(function (x) { pv[x[0]] = x[2]; });
+        vh += '<div class="frame' + (k === 0 ? " att" : "") + '"><div class="frame-t">' + esc(nomeMetodo(f)) +
+          (k === 0 ? "<small>sta eseguendo</small>" : "<small>aspetta che finisca il metodo chiamato</small>") +
+          (f.this ? '<small>this = </small>' + val(f.this) : "") + "</div>";
+        if (!f.vars.length) vh += '<div class="vuoto">nessuna variabile locale (ancora)</div>';
+        else {
+          vh += '<table class="vars">';
+          f.vars.forEach(function (x) {
+            var cam = pf && (!(x[0] in pv) || JSON.stringify(pv[x[0]]) !== JSON.stringify(x[2]));
+            vh += '<tr class="' + (cam ? "cambiata" : "") + '"><td class="nome">' + esc(x[0]) + '</td><td class="tipo">' + esc(tipoCorto(x[1])) + '</td><td class="val">' + val(x[2], pf && pv[x[0]]) + "</td></tr>";
+          });
+          vh += "</table>";
+        }
+        vh += "</div>";
+      });
+      if (p.static) {
+        vh += '<div class="frame"><div class="frame-t">variabili static</div><table class="vars">';
+        p.static.forEach(function (x) { vh += '<tr><td class="nome">' + esc(x[0]) + '</td><td class="tipo">' + esc(tipoCorto(x[1])) + '</td><td class="val">' + val(x[2]) + "</td></tr>"; });
+        vh += "</table></div>";
+      }
+      $(".tr-vars > div", el).innerHTML = vh;
+      // heap
+      var ids = Object.keys(p.heap).sort(function (a, b) { return a - b; });
+      var hh = ids.length ? "" : '<div class="vuoto">Nessun oggetto creato con new (Scanner e String non sono mostrati qui).</div>';
+      ids.forEach(function (id) {
+        var o = p.heap[id], po = prec && prec.heap && prec.heap[id];
+        var pv = {};
+        if (po) po.f.forEach(function (x) { pv[x[0]] = x[2]; });
+        hh += '<div class="obj" data-obj="' + id + '"><div class="obj-t">' + esc(o.c) + " #" + id + "</div>";
+        if (!o.f.length) hh += '<div class="vuoto">nessun attributo</div>';
+        else {
+          hh += '<table class="vars">';
+          o.f.forEach(function (x) {
+            var cam = prec && (!po || JSON.stringify(pv[x[0]]) !== JSON.stringify(x[2]));
+            hh += '<tr class="' + (cam ? "cambiata" : "") + '"><td class="nome">' + esc(x[0]) + '</td><td class="tipo">' + esc(tipoCorto(x[1])) + '</td><td class="val">' + val(x[2], po && pv[x[0]]) + "</td></tr>";
+          });
+          hh += "</table>";
+        }
+        hh += "</div>";
+      });
+      $(".tr-heap > div", el).innerHTML = hh;
+      // console
+      var out = d.output.slice(0, p.o);
+      $(".console pre", el).innerHTML = consoleHtml(out) + (p.fine ? '\n<span class="fine">— programma terminato —</span>' : '<span class="cursore"> </span>');
+    }
+    el.addEventListener("mouseover", function (e) {
+      var r = e.target.closest && e.target.closest("[data-ref]");
+      $$(".obj.evid", el).forEach(function (o) { o.classList.remove("evid"); });
+      if (r) { var o = $('[data-obj="' + r.getAttribute("data-ref") + '"]', el); if (o) o.classList.add("evid"); }
+    });
+  }
+
+  function avviaEsecuzioni(radice) {
+    var els = $$("[data-esecuzione]:not([data-pronto])", radice);
+    if (!els.length) return;
+    dati().then(function (D) {
+      els.forEach(function (el) {
+        el.setAttribute("data-pronto", "");
+        var d = D[el.getAttribute("data-esecuzione")];
+        if (d) new Esecuzione(el, d);
+      });
+    });
+  }
+  function avviaOutput(radice) {
+    var els = $$("[data-output]:not([data-pronto])", radice);
+    if (!els.length) return;
+    dati().then(function (D) {
+      els.forEach(function (el) {
+        el.setAttribute("data-pronto", "");
+        var d = D[el.getAttribute("data-output")];
+        if (d) $("pre", el).innerHTML = consoleHtml(d.output.replace(/\n$/, ""));
+      });
+    });
+  }
+  // le esecuzioni visibili subito; quelle dentro soluzioni/aiuti nascosti quando si aprono
+  avviaEsecuzioni(document);
+  avviaOutput(document);
+
+  /* ---------- esercizi ---------- */
+  var esercizi = $$(".es");
+  function aggiornaProgresso() {
+    var n = esercizi.length, f = esercizi.filter(function (e) { return e.classList.contains("fatto"); }).length;
+    $$(".progress").forEach(function (p) {
+      if (p.closest(".cap")) return;
+      $(".bar i", p).style.width = (n ? 100 * f / n : 0) + "%";
+      $("span", p).textContent = f + " esercizi fatti su " + n;
+    });
+  }
+  esercizi.forEach(function (es) {
+    var id = es.id;
+    var cb = $(".es-h input", es);
+    if (leggi("fatto:" + id) === "1") { es.classList.add("fatto"); cb.checked = true; }
+    cb.addEventListener("change", function () {
+      es.classList.toggle("fatto", cb.checked);
+      salva("fatto:" + id, cb.checked ? "1" : "0");
+      aggiornaProgresso();
+    });
+    var aiuti = $$(".aiuto-b", es), sol = $(".sol", es), bAiuto = $(".b-aiuto", es), bOut = $(".b-out", es), out = $(".es-output", es);
+    var mostrati = 0;
+    function etichetta() {
+      if (mostrati < aiuti.length) bAiuto.textContent = "💡 Aiuto " + (mostrati + 1) + " di " + aiuti.length;
+      else bAiuto.textContent = "Mostra il codice";
+      bAiuto.className = "btn b-aiuto " + (mostrati < aiuti.length ? "aiuto" : "pri");
+    }
+    if (bAiuto) {
+      etichetta();
+      bAiuto.addEventListener("click", function () {
+        if (mostrati < aiuti.length) {
+          aiuti[mostrati].hidden = false; mostrati++; etichetta();
+        } else {
+          sol.hidden = false; bAiuto.hidden = true; avviaEsecuzioni(sol);
+          sol.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+    if (bOut) bOut.addEventListener("click", function () {
+      out.hidden = !out.hidden;
+      bOut.textContent = out.hidden ? "Mostra output atteso" : "Nascondi output atteso";
+      avviaOutput(es);
+    });
+  });
+  aggiornaProgresso();
+  $$("details").forEach(function (d) { d.addEventListener("toggle", function () { if (d.open) { avviaEsecuzioni(d); avviaOutput(d); } }); });
+
+  /* ---------- indice: avanzamento per capitolo ---------- */
+  $$("a.cap[data-es]").forEach(function (a) {
+    var ids = a.getAttribute("data-es").split(",").filter(Boolean);
+    var p = $(".progress", a);
+    if (!ids.length) { if (p) p.hidden = true; return; }
+    var f = ids.filter(function (id) { return leggi("fatto:" + id) === "1"; }).length;
+    $(".bar i", p).style.width = 100 * f / ids.length + "%";
+    $("span", p).textContent = f + "/" + ids.length + " esercizi";
+  });
+})();
+</script>
+</body>
+</html>
