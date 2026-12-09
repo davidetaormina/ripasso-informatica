@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Progetto finale con ArrayList · Ripasso di Java</title>
+<meta name="description" content="Un programma completo con menu, classi e ArrayList di oggetti: aggiungere, elencare, cercare, togliere e ordinare. La biblioteca rifatta con ArrayList e l&#x27;esercizio finale della playlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<script>try{var t=localStorage.getItem("ripasso-java:tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>/* Ripasso Java: una colonna da leggere, caratteri grandi, codice con i colori di VS Code (tema scuro). */
+:root {
+  --paper: #F4F5F7; --sheet: #FFFFFF; --ink: #17202A; --ink-2: #4A5866; --rule: #D9DEE4; --rule-strong: #AEB8C3;
+  --acc: #B8470E; --acc-ink: #9A3A0A; --on-acc: #FFFFFF; --acc-soft: #FBEADF;
+  --blue: #2457B8; --blue-soft: #E3ECFB;
+  --ok: #19774A; --ok-bg: #E2F3E9; --ko: #B3261E; --ko-bg: #FBE8E6; --warn: #8F5600; --warn-bg: #FFF3D9;
+  --plus: #6A3FB5; --plus-bg: #F0EAFB; --focus: #F2A900; --mark: #FFE58A;
+  --code-bg: #1E1E1E; --code-ink: #D4D4D4; --code-gutter: #6E7681; --code-cur: #3A3D1E; --code-prev: #262C36; --code-rule: #333;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "Source Serif 4", Georgia, serif;
+  --f-ui: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-code: "JetBrains Mono", Consolas, "Cascadia Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0F1318; --sheet: #171C23; --ink: #E4E8ED; --ink-2: #A4AFBB; --rule: #2A323C; --rule-strong: #404B57;
+    --acc: #F08A4B; --acc-ink: #F6A773; --on-acc: #24110A; --acc-soft: #3A2215;
+    --blue: #8EB2FF; --blue-soft: #18243A;
+    --ok: #5ACF8E; --ok-bg: #11301F; --ko: #FF8C82; --ko-bg: #3B1714; --warn: #F2C15E; --warn-bg: #30250B;
+    --plus: #C3A6FF; --plus-bg: #251B3A; --focus: #FFC940; --mark: #5B4A10;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0F1318; --sheet: #171C23; --ink: #E4E8ED; --ink-2: #A4AFBB; --rule: #2A323C; --rule-strong: #404B57;
+  --acc: #F08A4B; --acc-ink: #F6A773; --on-acc: #24110A; --acc-soft: #3A2215;
+  --blue: #8EB2FF; --blue-soft: #18243A;
+  --ok: #5ACF8E; --ok-bg: #11301F; --ko: #FF8C82; --ko-bg: #3B1714; --warn: #F2C15E; --warn-bg: #30250B;
+  --plus: #C3A6FF; --plus-bg: #251B3A; --focus: #FFC940; --mark: #5B4A10;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 80px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.6 var(--f-ui); }
+[hidden] { display: none !important; }
+a { color: var(--acc-ink); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
+h1 { font: 700 clamp(2rem, 5.5vw, 2.8rem)/1.05 var(--f-display); }
+h2 { font: 700 1.85rem/1.15 var(--f-display); color: var(--acc-ink); }
+h3 { font: 700 1.35rem/1.2 var(--f-display); }
+h4 { font: 600 1.1rem/1.3 var(--f-ui); }
+p, ul, ol, pre { margin: 0; }
+ul, ol { padding-left: 1.3em; display: grid; gap: 6px; }
+.wrap { max-width: 900px; margin: 0 auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+main.wrap { padding-block: 22px 60px; display: grid; gap: 26px; }
+.muted { color: var(--ink-2); } .small { font-size: .88rem; }
+code { font: 500 .88em/1.4 var(--f-code); background: var(--acc-soft); color: var(--ink); padding: .05em .35em; border-radius: 5px; }
+kbd { font: 600 .82em var(--f-code); border: 1px solid var(--rule-strong); border-bottom-width: 3px; border-radius: 6px; padding: 0 .4em; background: var(--sheet); }
+
+/* barra in alto */
+.top { position: sticky; top: 0; z-index: 30; background: var(--sheet); border-bottom: 1px solid var(--rule); }
+.top-in { display: flex; align-items: center; gap: 12px; padding-block: 8px; }
+.logo { font: 700 2rem/.9 var(--f-display); color: var(--acc); padding-right: 12px; border-right: 2px solid var(--ink); text-decoration: none; }
+.brand { display: grid; line-height: 1.1; min-width: 0; }
+.brand b { font: 700 1.15rem/1.1 var(--f-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand span { font-size: .8rem; color: var(--ink-2); }
+.top-in .sp { margin-left: auto; }
+.btn { font: 600 .95rem/1.2 var(--f-ui); border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--ink); border-radius: 9px; padding: 8px 13px; cursor: pointer; text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
+.btn:hover { border-color: var(--acc); }
+.btn.pri { background: var(--acc); color: var(--on-acc); border-color: var(--acc); }
+.btn.pri:hover { filter: brightness(1.07); }
+.btn.aiuto { border-color: var(--warn); color: var(--warn); }
+.btn.out { border-color: var(--blue); color: var(--blue); }
+.btn.icon { padding: 7px 10px; }
+
+/* testata della pagina */
+.hero { display: grid; gap: 12px; }
+.eyebrow { font: 600 .8rem/1.2 var(--f-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--acc-ink); }
+.lead { font: 400 1.18rem/1.6 var(--f-body); color: var(--ink-2); }
+.progress { display: flex; gap: 12px; align-items: center; font-size: .9rem; color: var(--ink-2); }
+.bar { flex: 1; height: 10px; background: var(--rule); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--ok); border-radius: 99px; transition: width .4s; }
+.toc { list-style: none; padding: 0; display: grid; gap: 2px; counter-reset: t; }
+.toc li { counter-increment: t; }
+.toc a { display: flex; gap: 10px; padding: 5px 6px; text-decoration: none; color: var(--ink); border-radius: 6px; }
+.toc a::before { content: counter(t); font: 700 1.15rem/1.3 var(--f-display); color: var(--acc); min-width: 1.3em; }
+.toc a:hover { background: var(--acc-soft); }
+
+/* blocchi di contenuto */
+.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 22px; display: grid; gap: 16px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.card > * { min-width: 0; }
+section.card > h2 { display: flex; gap: 12px; align-items: baseline; }
+h2 .num { font: 700 1.6rem/1 var(--f-display); background: var(--acc); color: var(--on-acc); border-radius: 9px; min-width: 2.3rem; text-align: center; padding: 4px 8px; }
+.testo { font: 400 1.08rem/1.65 var(--f-body); }
+.box { border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; border-left: 5px solid; }
+.box > b:first-child { font: 700 .8rem/1.2 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; }
+.box.idea { background: var(--blue-soft); border-color: var(--blue); } .box.idea > b:first-child { color: var(--blue); }
+.box.attenzione { background: var(--warn-bg); border-color: var(--warn); } .box.attenzione > b:first-child { color: var(--warn); }
+.box.ragiona { background: var(--acc-soft); border-color: var(--acc); } .box.ragiona > b:first-child { color: var(--acc-ink); }
+.box.ok { background: var(--ok-bg); border-color: var(--ok); } .box.ok > b:first-child { color: var(--ok); }
+.box.no { background: var(--ko-bg); border-color: var(--ko); } .box.no > b:first-child { color: var(--ko); }
+table.t { border-collapse: collapse; width: 100%; font-size: .98rem; }
+table.t th, table.t td { border-bottom: 1px solid var(--rule); padding: 7px 8px; text-align: left; vertical-align: top; }
+table.t th { font: 600 .82rem/1.2 var(--f-ui); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+.scroll { overflow-x: auto; }
+.affianca { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.affianca > div { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.tag-no, .tag-si { font: 700 .8rem/1 var(--f-ui); text-transform: uppercase; letter-spacing: .08em; }
+.tag-no { color: var(--ko); } .tag-si { color: var(--ok); }
+
+/* "In più" */
+details.inpiu { border: 1px dashed var(--plus); background: var(--plus-bg); border-radius: 12px; padding: 0 16px; }
+details.inpiu > summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--plus); list-style: none; display: flex; gap: 8px; align-items: center; }
+details.inpiu > summary::-webkit-details-marker { display: none; }
+details.inpiu > summary::before { content: "+"; font: 700 1rem/1 var(--f-ui); width: 1.4em; height: 1.4em; border-radius: 50%; background: var(--plus); color: var(--sheet); display: grid; place-items: center; flex: none; }
+details.inpiu[open] > summary::before { content: "−"; }
+details.inpiu > .dentro { display: grid; gap: 14px; padding-bottom: 16px; min-width: 0; }
+.inpiu-tag { font: 700 .72rem/1 var(--f-ui); text-transform: uppercase; letter-spacing: .1em; background: var(--plus); color: var(--sheet); border-radius: 4px; padding: 3px 6px; }
+
+/* codice */
+.code { background: var(--code-bg); color: var(--code-ink); border-radius: 10px; font: 400 .9rem/1.55 var(--f-code); overflow: hidden; min-width: 0; }
+.code-head { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; background: #252526; border-bottom: 1px solid var(--code-rule); font: 500 .82rem/1.2 var(--f-ui); color: #BBB; }
+.code-head .sp { margin-left: auto; }
+.code-head .btn { background: #333; color: #EEE; border-color: #555; padding: 5px 10px; font-size: .82rem; }
+.code-head .btn:hover { border-color: var(--acc); }
+.code pre { padding: 12px 0; overflow-x: auto; font: inherit; tab-size: 4; }
+.code .ln { display: block; padding: 0 16px 0 0; white-space: pre; min-height: 1.55em; position: relative; }
+.code .ln::before { content: attr(data-n); display: inline-block; width: 3.2em; padding-right: 1em; text-align: right; color: var(--code-gutter); user-select: none; }
+.code .ln.cur { background: var(--code-cur); }
+.code .ln.cur::before { content: "→"; color: #FFD866; font-weight: 700; }
+.code .ln.prev { background: var(--code-prev); }
+.code.snip pre { padding: 12px 16px; }
+.code.snip .ln::before { display: none; }
+.tabs { display: flex; gap: 2px; }
+.tabs button { font: 500 .82rem/1.2 var(--f-code); background: transparent; border: 0; color: #999; padding: 6px 10px; border-radius: 6px 6px 0 0; cursor: pointer; border-bottom: 2px solid transparent; }
+.tabs button[aria-selected="true"] { color: #FFF; border-bottom-color: var(--acc); }
+.tabs button.qui::after { content: " ●"; color: #FFD866; }
+/* colori come VS Code Dark+ */
+.k { color: #569CD6; } .kc { color: #C586C0; } .ty { color: #4EC9B0; } .s { color: #CE9178; } .n { color: #B5CEA8; }
+.c { color: #6A9955; font-style: italic; } .fn { color: #DCDCAA; } .v { color: #9CDCFE; } .an { color: #DCDCAA; } .p { color: #D4D4D4; }
+
+/* console (output) */
+.console { background: #0C0C0C; color: #E6E6E6; border-radius: 10px; font: 400 .9rem/1.5 var(--f-code); overflow: hidden; }
+.console-head { padding: 6px 14px; background: #1F1F1F; color: #AAA; font: 500 .8rem/1.2 var(--f-ui); display: flex; gap: 8px; border-bottom: 1px solid #333; }
+.console pre { padding: 12px 14px; white-space: pre-wrap; word-break: break-word; min-height: 3em; font: inherit; }
+.console .in { color: #7EE787; font-weight: 600; }
+.console .err { color: #FF7B72; }
+.console .cursore { display: inline-block; width: .55em; background: #E6E6E6; animation: lamp 1s steps(1) infinite; }
+.console .fine { color: #8B949E; font-style: italic; }
+@keyframes lamp { 50% { opacity: 0; } }
+.legenda-in { color: var(--ok); font-weight: 600; }
+
+/* esecuzione passo passo */
+.tr { display: grid; gap: 10px; min-width: 0; }
+.tr-ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tr-ctrl input[type=range] { flex: 1 1 160px; accent-color: var(--acc); }
+.tr-ctrl .contatore { font: 600 .9rem/1 var(--f-ui); color: var(--ink-2); min-width: 7.5em; text-align: right; }
+.tr-spiega { font-size: .92rem; color: var(--ink-2); }
+.tr-nota { background: var(--acc-soft); border-radius: 10px; padding: 10px 14px; font: 400 1rem/1.5 var(--f-body); display: grid; gap: 6px; min-height: 2.6em; }
+.tr-nota .ret { font: 600 .95rem/1.4 var(--f-ui); color: var(--ok); }
+.tr-nota:empty { display: none; }
+.tr-pan { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.pan { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; align-content: start; background: var(--sheet); min-width: 0; }
+.pan > h4 { font: 700 .78rem/1.2 var(--f-ui); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); }
+.frame { border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.frame.att { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
+.frame-t { font: 600 .85rem/1.2 var(--f-code); padding: 6px 10px; background: var(--paper); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.frame-t small { font: 500 .75rem/1.2 var(--f-ui); color: var(--ink-2); }
+.frame.att .frame-t { background: var(--acc-soft); }
+.vars { width: 100%; border-collapse: collapse; font: 400 .88rem/1.35 var(--f-code); }
+.vars td { padding: 4px 10px; border-top: 1px solid var(--rule); vertical-align: top; }
+.vars td.nome { font-weight: 600; white-space: nowrap; }
+.vars td.tipo { color: var(--ink-2); font-size: .8rem; white-space: nowrap; }
+.vars td.val { word-break: break-word; }
+.vars tr.cambiata td { background: var(--mark); transition: background .6s; }
+.vuoto { font-size: .85rem; color: var(--ink-2); font-style: italic; padding: 6px 10px; }
+.arr { display: inline-flex; flex-wrap: wrap; gap: 0; vertical-align: top; }
+.arr .cella { display: grid; text-align: center; border: 1px solid var(--rule-strong); margin-left: -1px; min-width: 2.2em; }
+.arr .cella b { font-weight: 500; padding: 2px 6px; }
+.arr .cella i { font: 400 .68rem/1.2 var(--f-ui); color: var(--ink-2); border-top: 1px solid var(--rule); font-style: normal; }
+.arr .cella.cambiata b { background: var(--mark); }
+.mat { display: grid; gap: 2px; }
+.ref { font: 600 .85rem/1.2 var(--f-ui); color: var(--blue); background: var(--blue-soft); border-radius: 5px; padding: 1px 6px; white-space: nowrap; }
+.obj { border: 2px solid var(--blue); border-radius: 8px; overflow: hidden; }
+.obj-t { font: 600 .85rem/1.2 var(--f-ui); padding: 5px 10px; background: var(--blue-soft); color: var(--blue); }
+.obj.evid { box-shadow: 0 0 0 3px var(--focus); }
+.str { color: var(--acc-ink); }
+.tr-avvia { justify-self: start; }
+
+/* esercizi */
+.es { border: 2px solid var(--rule-strong); border-radius: 14px; padding: 18px; display: grid; gap: 14px; background: var(--sheet); min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.es.fatto { border-color: var(--ok); }
+.es-h { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.es-h .eyebrow { color: var(--ink-2); }
+.stelle { color: #E0A100; letter-spacing: 2px; font-size: 1.05rem; }
+.stelle s { color: var(--rule-strong); text-decoration: none; }
+.es-h label { margin-left: auto; display: flex; gap: 6px; align-items: center; font: 600 .9rem var(--f-ui); cursor: pointer; color: var(--ok); }
+.es-h input { width: 20px; height: 20px; accent-color: var(--ok); }
+.consegna { font: 400 1.08rem/1.6 var(--f-body); display: grid; gap: 10px; border-left: 4px solid var(--acc); padding-left: 14px; }
+.es-az { display: flex; flex-wrap: wrap; gap: 8px; }
+.aiuto-b { background: var(--warn-bg); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; }
+.aiuto-b > b:first-child { font: 700 .8rem/1.2 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--warn); }
+.sol { display: grid; gap: 12px; border-top: 2px dashed var(--rule-strong); padding-top: 14px; min-width: 0; }
+.sol > h4 { color: var(--ok); }
+
+/* navigazione fra le pagine */
+.pagnav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pagnav a { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--rule); background: var(--sheet); border-radius: 12px; text-decoration: none; color: var(--ink); }
+.pagnav a:hover { border-color: var(--acc); }
+.pagnav a small { color: var(--ink-2); font-size: .8rem; }
+.pagnav a b { font: 700 1.15rem/1.2 var(--f-display); color: var(--acc-ink); }
+.pagnav a.dopo { text-align: right; grid-column: 2; }
+
+/* indice */
+.capitoli { display: grid; gap: 12px; }
+a.cap { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; padding: 16px 18px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; color: var(--ink); text-decoration: none; align-items: center; }
+a.cap:hover { border-color: var(--acc); }
+a.cap .cn { grid-row: span 3; font: 700 2.4rem/1 var(--f-display); color: var(--acc); min-width: 1.4em; text-align: center; }
+a.cap b { font: 700 1.4rem/1.1 var(--f-display); }
+a.cap p { color: var(--ink-2); font-size: .97rem; }
+a.cap .progress { font-size: .8rem; }
+
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .card { padding: 16px; }
+  .es { padding: 14px; }
+  .brand span { display: none; }
+  .code { font-size: .82rem; }
+}
+@media print {
+  .top, .pagnav, .es-az, .tr-ctrl, .btn { display: none !important; }
+  body { background: #fff; }
+}
+
+/* intestazione del codice che va a capo sui telefoni; codice dell'esecuzione con altezza massima */
+.code-head { flex-wrap: wrap; row-gap: 4px; }
+.tabs { flex-wrap: wrap; }
+.tabs button { white-space: nowrap; }
+.esecuzione .code pre { max-height: min(62vh, 640px); overflow: auto; }
+.btn.tema { font-size: .85rem; white-space: nowrap; }
+.top-in .btn { white-space: nowrap; }
+@media (max-width: 560px) {
+  .code-head { padding-left: 8px; }
+  .tabs button { padding: 6px 7px; }
+  .tr-ctrl .btn.icon { padding: 7px 8px; }
+  .tr-ctrl .contatore { min-width: 0; }
+  .esecuzione .code pre { max-height: 48vh; }
+}
+
+/* ---- revisione: pagina più larga, codice che va a capo, niente legature ---- */
+.wrap { max-width: 1280px; }
+.lead, .testo, section.card > p, section.card > ul, section.card > ol, .hero > p { max-width: 105ch; }
+code, kbd, .code, .console, .vars, .frame-t, .tabs button {
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0, "dlig" 0;
+}
+.code pre { overflow-x: hidden; }
+.code .ln { white-space: pre-wrap; overflow-wrap: break-word; padding-left: calc(4.2em + 2ch); text-indent: calc(-4.2em - 2ch); }
+.code .ln::before { text-indent: 0; }
+.code.snip pre { padding: 12px 16px 12px 0; }
+.code.snip .ln { padding-left: calc(16px + 2ch); text-indent: -2ch; }
+.affianca { grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); }
+
+/* esecuzione passo passo: affiancata solo se il suo riquadro è largo abbastanza */
+.esecuzione { container-type: inline-size; }
+@container (min-width: 960px) {
+  .tr:has(> .tr-vivo:not([hidden])) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; column-gap: 16px; }
+  .tr:has(> .tr-vivo:not([hidden])) > .code { position: sticky; top: 64px; }
+  .tr:has(> .tr-vivo:not([hidden])) > .code pre { max-height: calc(100vh - 150px); }
+  .tr-vivo .tr-pan { grid-template-columns: minmax(0, 1fr); }
+}
+.tr-vivo { display: grid; gap: 10px; min-width: 0; }
+  .tr-vivo .tr-pan { grid-template-columns: minmax(0, 1fr); }
+}
+.tr-vivo { display: grid; gap: 10px; min-width: 0; }
+/* a capo con rientro: la continuazione parte dal rientro della riga + 4 caratteri */
+.code .ln { padding-left: calc(4.2em + var(--ind, 0ch) + 4ch); text-indent: calc(-4.2em - var(--ind, 0ch) - 4ch); }
+.code.snip .ln { padding-left: calc(16px + var(--ind, 0ch) + 4ch); text-indent: calc(-1 * (var(--ind, 0ch) + 4ch)); }
+.affianca .code { font-size: .85rem; }
+/* rientro della continuazione mai oltre il 40% della larghezza (righe molto rientrate nei riquadri stretti) */
+.code .ln { padding-left: calc(4.2em + min(var(--ind, 0ch) + 4ch, 40%)); text-indent: calc(-4.2em - min(var(--ind, 0ch) + 4ch, 40%)); }
+.code.snip .ln { padding-left: calc(16px + min(var(--ind, 0ch) + 4ch, 40%)); text-indent: calc(-1 * min(var(--ind, 0ch) + 4ch, 40%)); }
+@media (max-width: 560px) {
+  details.inpiu { padding: 0 10px; }
+  .es { padding: 12px 10px; }
+  .card { padding: 16px 12px; }
+  .es .code .ln::before, .inpiu .code .ln::before { width: 2.4em; padding-right: .6em; }
+  .es .code .ln, .inpiu .code .ln { padding-left: calc(3em + min(var(--ind, 0ch) + 4ch, 40%)); text-indent: calc(-3em - min(var(--ind, 0ch) + 4ch, 40%)); }
+}
+
+/* ---- ArrayList nel riquadro Variabili ---- */
+.arr.lista .cella { border-style: solid; border-color: var(--ok); }
+.arr.lista .cella:first-child { border-radius: 8px 0 0 8px; }
+.arr.lista .size { align-self: center; margin-left: 8px; font: 600 .72rem/1.2 var(--f-ui); color: var(--ok); white-space: nowrap; }
+.lista-vuota { font: 500 .8rem/1.2 var(--f-ui); color: var(--ink-2); font-style: italic; }
+.arr .cella .ref { padding: 0 4px; }
+
+/* ---- animazioni: ordinamento, ricerca, array che crescono ---- */
+.ani { border: 1px solid var(--rule); border-radius: 12px; padding: 14px; display: grid; gap: 12px; background: var(--sheet); min-width: 0; }
+.ani-t { font: 700 1.15rem/1.2 var(--f-display); color: var(--acc-ink); }
+.ani-ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ani-ctrl label { display: inline-flex; gap: 6px; align-items: center; font: 600 .88rem/1.2 var(--f-ui); color: var(--ink-2); }
+.ani-ctrl input[type=range] { width: 90px; accent-color: var(--acc); }
+.ani-ctrl input[type=number], .ani-ctrl select { width: 5.2em; font: 600 1rem/1.2 var(--f-code); padding: 6px 8px; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); color: var(--ink); }
+.ani-ctrl select { width: auto; font-family: var(--f-ui); }
+.ani-vista { display: grid; gap: 14px; min-width: 0; overflow-x: auto; padding-bottom: 2px; }
+.ani-riga { display: flex; gap: 10px; align-items: flex-end; min-width: 0; }
+.ani-riga.spento { opacity: .4; }
+.ani-nome { font: 600 .9rem/1.2 var(--f-code); color: var(--ink-2); min-width: 5.5em; text-align: right; align-self: center; }
+.ani-el { display: flex; gap: 4px; flex: 1; min-width: 0; }
+.barre .ani-el { height: 230px; align-items: stretch; padding-top: 1.5em; }
+.ani-b { flex: 1 1 0; min-width: 22px; display: grid; grid-template-rows: 1fr auto auto; text-align: center; }
+.ani-b .ani-h { align-self: end; display: flex; align-items: flex-start; justify-content: center; background: var(--rule-strong); border-radius: 6px 6px 2px 2px; transition: height .25s, background .2s; min-height: 6px; }
+.ani-b .ani-h b { font: 600 .8rem/1.6 var(--f-code); color: var(--ink); transform: translateY(-1.5em); }
+.ani-b i, .ani-c i { font: 400 .7rem/1.4 var(--f-ui); color: var(--ink-2); font-style: normal; }
+.ani-b em, .ani-c em { font: 700 .72rem/1.3 var(--f-code); color: var(--acc-ink); font-style: normal; min-height: 1.3em; white-space: nowrap; }
+.ani-c { display: grid; text-align: center; flex: 0 1 3em; min-width: 2.4em; }
+.ani-c b { font: 600 1.05rem/1 var(--f-code); padding: 12px 6px; border: 2px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); transition: background .2s, border-color .2s; }
+.ani-c.vuota b { border-style: dashed; color: var(--ink-2); background: transparent; opacity: .55; }
+.ani-b.conf .ani-h, .ani-c.conf b { background: var(--blue-soft); border-color: var(--blue); box-shadow: inset 0 0 0 2px var(--blue); }
+.ani-b.scambio .ani-h, .ani-c.scambio b { background: var(--acc); border-color: var(--acc); color: var(--on-acc); }
+.ani-b.scambio .ani-h b { color: var(--ink); }
+.ani-b.ok .ani-h, .ani-c.ok b { background: var(--ok); border-color: var(--ok); }
+.ani-c.ok b { color: #fff; }
+.ani-b.min .ani-h, .ani-c.min b { background: var(--plus); border-color: var(--plus); }
+.ani-b.chiave .ani-h, .ani-c.chiave b { background: var(--focus); border-color: var(--focus); }
+.ani-b.nuovo .ani-h, .ani-c.nuovo b { background: var(--mark); border-color: var(--warn); color: var(--ink); }
+.ani-c.fuori b { opacity: .3; }
+.ani-c.trovato b { background: var(--ok); border-color: var(--ok); color: #fff; box-shadow: 0 0 0 3px var(--focus); }
+.ani-info { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; font: 500 .9rem/1.3 var(--f-ui); color: var(--ink-2); }
+.ani-info b { color: var(--ink); }
+.ani-testo { background: var(--acc-soft); border-radius: 10px; padding: 10px 14px; font: 400 1rem/1.5 var(--f-body); min-height: 3.2em; }
+.legenda-an { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 500 .85rem/1.3 var(--f-ui); color: var(--ink-2); }
+.legenda-an span::before { content: ""; display: inline-block; width: .9em; height: .9em; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+.gara-out { display: grid; gap: 12px; }
+.gara-r { display: grid; gap: 4px; }
+.gara-r > b { font: 700 1.05rem/1.2 var(--f-display); }
+.gara-b { display: flex; align-items: center; gap: 8px; }
+.gara-b span { display: block; height: 14px; border-radius: 4px; min-width: 2px; transition: width .4s; }
+.gara-b .gc { background: var(--blue); } .gara-b .gs { background: var(--acc); }
+.gara-b small { font: 500 .82rem/1 var(--f-ui); color: var(--ink-2); white-space: nowrap; }
+@media (max-width: 560px) {
+  .barre .ani-el { height: 170px; gap: 2px; }
+  .ani-b { min-width: 16px; }
+  .ani-b .ani-h b { font-size: .68rem; }
+  .ani-c { min-width: 1.75em; }
+  .ani-c b { padding: 9px 3px; font-size: .92rem; }
+  .ani-nome { min-width: 0; font-size: .78rem; }
+  .ani-riga { gap: 6px; }
+  .ani { padding: 10px; }
+}
+@media print { .ani-ctrl { display: none !important; } }
+@media (max-width: 560px) {
+  .vars td { padding: 4px 6px; }
+  .vars td.tipo { white-space: normal; overflow-wrap: anywhere; max-width: 6.5em; min-width: 4.8em; }
+  .arr .cella .ref { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+<a class="logo" href="index.html" title="Indice">J</a>
+<div class="brand"><b>Progetto finale con ArrayList</b><span>Ripasso di Java</span></div>
+<a class="btn sp" href="index.html">Indice</a>
+<button class="btn tema" type="button" data-tema title="Tema chiaro/scuro">☾ Tema</button>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <span class="eyebrow">Capitolo 12 · circa 60 minuti</span>
+  <h1>Progetto finale con ArrayList</h1>
+  <p class="lead">Ricordi la biblioteca del capitolo 7? Il numero di libri andava deciso all'inizio e non si poteva più cambiare. Adesso la rifacciamo con quello che sai: una classe <code>Libro</code>, un <code>ArrayList&lt;Libro&gt;</code> che cresce e si accorcia, ricerca e ordinamento. Poi tocca a te con la playlist.</p>
+  <div class="progress"><div class="bar"><i></i></div><span></span></div>
+  <ol class="toc">
+    <li><a href="#progetto">Il progetto: la biblioteca, versione 2</a></li>
+    <li><a href="#esempio">Esempio completo</a></li>
+    <li><a href="#novita">Le due cose nuove</a></li>
+    <li><a href="#costruire">Come costruirlo senza perdersi</a></li>
+    <li><a href="#finale">Esercizi finali</a></li>
+  </ol>
+</section>
+<section class="card" id="progetto">
+  <h2><span class="num">1</span>Il progetto: la biblioteca, versione 2</h2>
+<p class="testo">Tre classi, ognuna con il suo compito:</p><div class="scroll"><table class="t">
+<tr><th>classe</th><th>cosa contiene</th><th>cosa sa fare</th></tr>
+<tr><td><code>Libro</code></td><td><code>titolo</code>, <code>autore</code>, <code>pagine</code></td><td>niente: è solo un "pacchetto" di dati, con il costruttore</td></tr>
+<tr><td><code>Biblioteca</code></td><td><code>ArrayList&lt;Libro&gt; libri</code></td><td><code>aggiungi</code>, <code>size</code>, <code>get(i)</code>, <code>cerca(titolo)</code>, <code>togli(titolo)</code>, <code>ordinaPerPagine()</code></td></tr>
+<tr><td><code>App</code></td><td>lo Scanner e il menu</td><td>tutto l'input e l'output: chiede, chiama i metodi della biblioteca, stampa</td></tr>
+</table></div><div class="scroll"><table class="t">
+<tr><th></th><th>capitolo 7</th><th>capitolo 12</th></tr>
+<tr><td>dati</td><td>array paralleli <code>titoli</code> e <code>pagine</code></td><td>un <code>ArrayList&lt;Libro&gt;</code></td></tr>
+<tr><td>quanti libri</td><td>deciso all'inizio, fisso</td><td>quanti vuoi, si aggiungono e si tolgono dal menu</td></tr>
+<tr><td>risultato di una ricerca</td><td>array di boolean</td><td>l'oggetto <code>Libro</code> trovato (o <code>null</code>)</td></tr>
+</table></div><div class="box idea"><b>Le regole di sempre</b>
+<p>La classe <code>Biblioteca</code> non usa Scanner né <code>System.out</code> (capitolo 5): restituisce valori e oggetti, e il <code>main</code> decide cosa stampare. <code>size()</code> e <code>get(i)</code> servono proprio a questo: permettono al main di scorrere i libri senza toccare direttamente la lista.</p>
+</div>
+</section>
+<section class="card" id="esempio">
+  <h2><span class="num">2</span>Esempio completo</h2>
+<p class="testo">Nell'esecuzione l'utente aggiunge tre libri, li ordina per numero di pagine, li elenca, ne cerca uno (scrivendo il titolo in minuscolo) e ne toglie un altro. Sono parecchi passi: usa lo slider per saltare avanti, e guarda la lista <code>libri</code> nel riquadro Oggetti.</p><div class="esecuzione" data-esecuzione="e12-biblioteca" data-note="[{&quot;riga&quot;: 6, &quot;file&quot;: &quot;App.java&quot;, &quot;testo&quot;: &quot;La biblioteca nasce vuota: dentro c&#x27;è un ArrayList senza libri.&quot;}, {&quot;riga&quot;: 13, &quot;file&quot;: &quot;App.java&quot;, &quot;testo&quot;: &quot;Dopo il &lt;code&gt;nextInt()&lt;/code&gt; della scelta butto via l&#x27;Invio: subito dopo potrei leggere un titolo con &lt;code&gt;nextLine()&lt;/code&gt;.&quot;}, {&quot;riga&quot;: 23, &quot;file&quot;: &quot;App.java&quot;, &quot;testo&quot;: &quot;Creo il libro e lo passo alla biblioteca, che lo aggiunge alla lista.&quot;}, {&quot;riga&quot;: 48, &quot;file&quot;: &quot;Biblioteca.java&quot;, &quot;testo&quot;: &quot;Bubble sort sull&#x27;ArrayList: si confrontano le pagine di due libri vicini.&quot;}, {&quot;riga&quot;: 49, &quot;file&quot;: &quot;Biblioteca.java&quot;, &quot;testo&quot;: &quot;Lo scambio si fa con &lt;code&gt;get&lt;/code&gt; e &lt;code&gt;set&lt;/code&gt;: si spostano interi libri, titolo autore e pagine insieme.&quot;}, {&quot;riga&quot;: 26, &quot;file&quot;: &quot;Biblioteca.java&quot;, &quot;testo&quot;: &quot;&lt;code&gt;equalsIgnoreCase&lt;/code&gt;: \&quot;il piccolo principe\&quot; va bene anche se l&#x27;utente non scrive le maiuscole.&quot;}, {&quot;riga&quot;: 27, &quot;file&quot;: &quot;Biblioteca.java&quot;, &quot;testo&quot;: &quot;Restituisco l&#x27;oggetto trovato: il main potrà stampare titolo e autore.&quot;}, {&quot;riga&quot;: 37, &quot;file&quot;: &quot;Biblioteca.java&quot;, &quot;testo&quot;: &quot;Trovato: lo tolgo e restituisco subito &lt;code&gt;true&lt;/code&gt;.&quot;}]"></div>
+</section>
+<section class="card" id="novita">
+  <h2><span class="num">3</span>Le due cose nuove</h2>
+<h4>1. Scambiare due elementi di un ArrayList</h4><p class="testo">Con un array lo scambio usa le parentesi quadre; con un ArrayList si usano <code>get</code> per leggere e <code>set</code> per scrivere. Lo schema è identico:</p><div class="affianca"><div><span class="tag-si">Array</span><pre class="java">
+Libro temp = v[j];
+v[j] = v[j + 1];
+v[j + 1] = temp;
+</pre></div><div><span class="tag-si">ArrayList</span><pre class="java">
+Libro temp = libri.get(j);
+libri.set(j, libri.get(j + 1));
+libri.set(j + 1, temp);
+</pre></div></div><h4>2. Un metodo che restituisce un oggetto, oppure null</h4><p class="testo"><code>cerca</code> restituisce il <code>Libro</code> trovato. Se non lo trova restituisce <code>null</code>, che vuol dire "nessun oggetto". Il main <b>deve</b> controllare prima di usarlo:</p><pre class="java">
+Libro l = biblioteca.cerca(titolo);
+if (l == null) {
+    System.out.println("Non c'è");
+} else {
+    System.out.println(l.autore);     // senza il controllo: NullPointerException se non c'è
+}
+</pre><div class="box attenzione"><b>return dentro un ciclo</b>
+<p>In <code>cerca</code> e <code>togli</code> il <code>return</code> è dentro il <code>for</code>: appena trova il libro il metodo finisce, senza guardare gli altri. Il <code>return null;</code> (o <code>return false;</code>) va <b>dopo</b> il ciclo: se lo metti in un <code>else</code> dentro il ciclo, il metodo si ferma già al primo libro diverso. E senza un return dopo il ciclo Java dà l'errore <code>missing return statement</code>.</p>
+</div>
+</section>
+<section class="card" id="costruire">
+  <h2><span class="num">4</span>Come costruirlo senza perdersi</h2>
+<ol>
+    <li><b>Scrivi la classe dei dati</b> (<code>Libro</code>): attributi e costruttore. Nel main prova a creare un libro e a stamparne il titolo.</li>
+    <li><b>Scrivi la classe contenitore</b> (<code>Biblioteca</code>) con l'ArrayList creato nel costruttore, <code>aggiungi</code>, <code>size</code> e <code>get</code>. Nel main aggiungi due libri scritti nel codice e stampali con un ciclo.</li>
+    <li><b>Scrivi lo scheletro del menu</b> con le opzioni vuote (anche solo un <code>println("da fare")</code>) e l'uscita. Prova che giri e che si esca.</li>
+    <li><b>Riempi un'opzione alla volta</b>, partendo da aggiungi ed elenco. Dopo ognuna, prova il programma.</li>
+    <li><b>Le opzioni difficili per ultime</b>: cerca, togli, ordina. Per ognuna scrivi prima il metodo nella classe, poi la chiamata nel main.</li>
+    <li><b>Prova i casi strani</b>: elenco con la lista vuota, togliere un libro che non c'è, ordinare un solo libro, scelte non valide.</li>
+  </ol><div class="box ragiona"><b>Se qualcosa non va</b>
+<p>Usa il metodo del passo passo: aggiungi qualche <code>System.out.println</code> provvisorio per vedere i valori (per esempio la lista intera, che con un ArrayList si stampa in una riga), e confronta con quello che ti aspetti. Il capitolo 13 raccoglie gli errori più comuni con gli ArrayList.</p>
+</div>
+</section>
+<section class="card" id="finale">
+  <h2><span class="num">5</span>Esercizi finali</h2>
+<section class="es" id="f-estendi"><div class="es-h"><span class="stelle" title="Difficoltà 2 su 3">★★<s>★</s></span><h3>Estendi la biblioteca</h3><label><input type="checkbox"> Fatto</label></div><div class="consegna"><p>Parti dal codice dell'esempio e aggiungi due opzioni al menu (l'uscita diventa la 8):</p><ul><li><b>6) più lunghi di...</b>: chiede un numero di pagine e stampa i libri più lunghi, usando un nuovo metodo <code>ArrayList&lt;Libro&gt; piuLunghi(int limite)</code>;</li><li><b>7) ordina per titolo</b>: ordine alfabetico, con un nuovo metodo <code>ordinaPerTitolo()</code>.</li></ul></div><div class="es-az"><button class="btn out b-out" type="button">Mostra output atteso</button><button class="btn aiuto b-aiuto" type="button">Aiuto</button></div><div class="es-output" hidden><div class="console" data-output="s12-estendi"><div class="console-head">Output atteso · <span style="color:#7EE787">in verde</span>: quello che scrivi tu da tastiera</div><pre></pre></div></div><div class="aiuto-b" hidden><b>Aiuto 1</b><code>piuLunghi</code> è il modo 4 bis del capitolo 9: una lista nuova in cui aggiungi i libri con <code>pagine &gt; limite</code>. Nel main serve <code>import java.util.ArrayList;</code>.</div><div class="aiuto-b" hidden><b>Aiuto 2</b><code>ordinaPerTitolo</code> è una copia di <code>ordinaPerPagine</code> con un altro confronto: <code>libri.get(j).titolo.compareToIgnoreCase(libri.get(j + 1).titolo) &gt; 0</code>.</div><div class="aiuto-b" hidden><b>Aiuto 3</b><p>Dopo <code>nextInt()</code> del limite metti <code>tastiera.nextLine();</code>, altrimenti al giro dopo i titoli vengono saltati.</p></div><div class="sol" hidden><h4>Soluzione</h4><p class="small muted">Copiala in VS Code solo dopo averci provato: premi <b>Copia</b>, incolla in un file con lo stesso nome della classe e premi Run. Con <b>Esegui passo passo</b> vedi cosa fa il computer riga per riga.</p><div class="esecuzione" data-esecuzione="s12-estendi" data-note="[]"></div></div></section><section class="es" id="f-playlist"><div class="es-h"><span class="stelle" title="Difficoltà 3 su 3">★★★<s></s></span><h3>La playlist</h3><label><input type="checkbox"> Fatto</label></div><div class="consegna"><p>L'esercizio finale. Crea:</p><ul><li>la classe <code>Canzone</code> con <code>titolo</code>, <code>artista</code>, <code>durata</code> (in secondi) e il metodo <code>String durataTesto()</code>, che restituisce la durata come "5:54" (con lo 0 davanti ai secondi sotto 10: "3:03");</li><li>la classe <code>Playlist</code> con un <code>ArrayList&lt;Canzone&gt;</code> e i metodi <code>aggiungi</code>, <code>size</code>, <code>get</code>, <code>boolean togli(String titolo)</code>, <code>int durataTotale()</code>, <code>void ordinaPerDurata()</code> (con il <b>selection sort</b>) e <code>ArrayList&lt;Canzone&gt; diArtista(String artista)</code>;</li><li>il <code>main</code> con il menu: 1) aggiungi (la durata deve essere positiva: input controllato) 2) mostra 3) togli 4) ordina per durata 5) cerca artista 6) durata totale in minuti e secondi 7) esci.</li></ul><p>I confronti tra titoli e artisti non devono badare alle maiuscole.</p></div><div class="es-az"><button class="btn out b-out" type="button">Mostra output atteso</button><button class="btn aiuto b-aiuto" type="button">Aiuto</button></div><div class="es-output" hidden><div class="console" data-output="s12-playlist"><div class="console-head">Output atteso · <span style="color:#7EE787">in verde</span>: quello che scrivi tu da tastiera</div><pre></pre></div></div><div class="aiuto-b" hidden><b>Aiuto 1</b><p>Procedi come nella sezione 4: prima <code>Canzone</code>, poi <code>Playlist</code> con <code>aggiungi</code>, <code>size</code>, <code>get</code>, poi lo scheletro del menu. Le altre opzioni una alla volta.</p></div><div class="aiuto-b" hidden><b>Aiuto 2</b><code>durataTesto()</code>: <code>int minuti = durata / 60;</code> e <code>int secondi = durata % 60;</code>. Se <code>secondi &lt; 10</code> restituisci <code>minuti + ":0" + secondi</code>, altrimenti <code>minuti + ":" + secondi</code>.</div><div class="aiuto-b" hidden><b>Aiuto 3</b><code>togli</code> e <code>diArtista</code> sono come <code>togli</code> della biblioteca e <code>piuLunghi</code> dell'esercizio precedente, con <code>equalsIgnoreCase</code>.</div><div class="aiuto-b" hidden><b>Aiuto 4</b><code>ordinaPerDurata()</code>: il selection sort del capitolo 10, con <code>canzoni.get(j).durata &lt; canzoni.get(min).durata</code> per il confronto e lo scambio con <code>get</code> e <code>set</code> della sezione 3. Per la durata totale nel main: <code>totale / 60</code> minuti e <code>totale % 60</code> secondi.</div><div class="sol" hidden><h4>Soluzione</h4><p class="small muted">Copiala in VS Code solo dopo averci provato: premi <b>Copia</b>, incolla in un file con lo stesso nome della classe e premi Run. Con <b>Esegui passo passo</b> vedi cosa fa il computer riga per riga.</p><div class="esecuzione" data-esecuzione="s12-playlist" data-note="[]"></div></div></section>
+</section>
+
+<nav class="pagnav"><a href="11-cercare.html"><small>← Indietro</small><b>Cercare</b></a><a class="dopo" href="13-errori-comuni.html"><small>Avanti →</small><b>Errori comuni e come risolverli</b></a></nav>
+</main>
+<script type="application/octet-stream" id="dati-esecuzioni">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</script>
+<script>(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var CHIAVE = "ripasso-java:";
+  function salva(k, v) { try { localStorage.setItem(CHIAVE + k, v); } catch (e) {} }
+  function leggi(k) { try { return localStorage.getItem(CHIAVE + k); } catch (e) { return null; } }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  /* ---------- tema ---------- */
+  var tema = leggi("tema");
+  if (tema) document.documentElement.setAttribute("data-theme", tema);
+  $$("[data-tema]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var scuro = document.documentElement.getAttribute("data-theme") === "dark" ||
+        (!document.documentElement.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+      var t = scuro ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+      salva("tema", t);
+    });
+  });
+
+  /* ---------- evidenziazione Java ---------- */
+  var KW = {}, CTRL = {};
+  "abstract boolean byte char class double extends final float implements import instanceof int interface long new package private protected public short static super this throws void var enum null true false".split(" ").forEach(function (w) { KW[w] = 1; });
+  "if else for while do return break continue try catch finally throw switch case default".split(" ").forEach(function (w) { CTRL[w] = 1; });
+  var RE = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\\n])*")|('(?:\\.|[^'\\\n])*')|(\b\d+(?:\.\d+)?[dDfFlL]?\b)|(@\w+)|([A-Za-z_$][\w$]*)|(\n)|([ \t]+)|([^\s\w])/g;
+  function evidenzia(src) {
+    var righe = [""], m;
+    RE.lastIndex = 0;
+    function metti(cls, testo) {
+      var pezzi = testo.split("\n");
+      pezzi.forEach(function (p, i) {
+        if (i > 0) righe.push("");
+        if (p) righe[righe.length - 1] += cls ? '<span class="' + cls + '">' + esc(p) + "</span>" : esc(p);
+      });
+    }
+    while ((m = RE.exec(src))) {
+      if (m[1]) metti("c", m[1]);
+      else if (m[2] || m[3]) metti("s", m[2] || m[3]);
+      else if (m[4]) metti("n", m[4]);
+      else if (m[5]) metti("an", m[5]);
+      else if (m[6]) {
+        var w = m[6], dopo = src.slice(RE.lastIndex).match(/^\s*(\S)/), cls = "v";
+        if (CTRL[w]) cls = "kc";
+        else if (KW[w]) cls = "k";
+        else if (dopo && dopo[1] === "(") cls = "fn";
+        else if (/^[A-Z]/.test(w)) cls = /^[A-Z0-9_]+$/.test(w) && w.length > 1 ? "v" : "ty";
+        metti(cls, w);
+      } else if (m[7]) righe.push("");
+      else metti(m[9] ? "p" : "", m[8] || m[9]);
+    }
+    if (righe.length > 1 && righe[righe.length - 1] === "") righe.pop();
+    return righe;
+  }
+  function righeHtml(src) {
+    var grezze = src.split("\n");
+    return evidenzia(src).map(function (r, i) {
+      var ind = ((grezze[i] || "").match(/^[ \t]*/)[0].replace(/\t/g, "    ")).length;
+      return '<span class="ln" style="--ind:' + ind + 'ch" data-n="' + (i + 1) + '">' + (r || " ") + "</span>";
+    }).join("");
+  }
+
+  function copia(testo, btn) {
+    function fatto() { var t = btn.textContent; btn.textContent = "Copiato ✓"; setTimeout(function () { btn.textContent = t; }, 1500); }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(testo).then(fatto, vecchio);
+    else vecchio();
+    function vecchio() {
+      var ta = document.createElement("textarea");
+      ta.value = testo; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); fatto(); } catch (e) {}
+      ta.remove();
+    }
+  }
+
+  /* frammenti di codice statici */
+  $$("pre.java").forEach(function (pre) {
+    var src = pre.textContent.replace(/^\n/, "").replace(/\s+$/, "");
+    var box = document.createElement("div");
+    var numeri = pre.hasAttribute("data-numeri");
+    box.className = "code" + (numeri ? "" : " snip");
+    var titolo = pre.getAttribute("data-titolo");
+    var head = "";
+    if (titolo || pre.hasAttribute("data-copia")) {
+      head = '<div class="code-head"><span>' + esc(titolo || "") + '</span><span class="sp"></span>' +
+        (pre.hasAttribute("data-copia") ? '<button class="btn" type="button">Copia</button>' : "") + "</div>";
+    }
+    box.innerHTML = head + "<pre>" + righeHtml(src) + "</pre>";
+    pre.replaceWith(box);
+    var b = $(".code-head .btn", box);
+    if (b) b.addEventListener("click", function () { copia(src, b); });
+  });
+
+  /* ---------- output della console ---------- */
+  function consoleHtml(t) {
+    var h = "", i = 0, stato = null;
+    for (; i < t.length; i++) {
+      var c = t.charCodeAt(i);
+      if (c === 1) { h += '<span class="in">'; continue; }
+      if (c === 3) { h += '<span class="err">'; continue; }
+      if (c === 2 || c === 4) { h += "</span>"; continue; }
+      h += esc(t[i]);
+    }
+    if ((t.split("\u0001").length) > (t.split("\u0002").length)) h += "</span>";
+    if ((t.split("\u0003").length) > (t.split("\u0004").length)) h += "</span>";
+    return h;
+  }
+
+  /* ---------- dati delle esecuzioni (gzip + base64) ---------- */
+  var datiPromessa = null;
+  function dati() {
+    if (datiPromessa) return datiPromessa;
+    var el = $("#dati-esecuzioni");
+    if (!el) return (datiPromessa = Promise.resolve({}));
+    var bin = Uint8Array.from(atob(el.textContent.trim()), function (c) { return c.charCodeAt(0); });
+    var ds = new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return (datiPromessa = new Response(ds).text().then(JSON.parse));
+  }
+
+  /* ---------- formattazione dei valori ---------- */
+  function val(v, prec) {
+    if (!v) return "";
+    switch (v.t) {
+      case "null": return '<span class="k">null</span>';
+      case "String": return '<span class="str">"' + esc(v.v) + '"</span>';
+      case "char": return "<span class=\"str\">'" + esc(v.v) + "'</span>";
+      case "array":
+        if (v.c.indexOf("[][]") >= 0) {
+          return '<span class="mat">' + v.v.map(function (r, i) { return val(r, prec && prec.v && prec.v[i]); }).join("") + "</span>";
+        }
+        if (!v.v.length) return '<span class="muted">vuoto (length 0)</span>';
+        return '<span class="arr">' + v.v.map(function (x, i) {
+          var p = prec && prec.v && prec.v[i];
+          var cam = p && JSON.stringify(p) !== JSON.stringify(x);
+          return '<span class="cella' + (cam ? " cambiata" : "") + '"><b>' + val(x) + "</b><i>" + i + "</i></span>";
+        }).join("") + (v.len > v.v.length ? " …" : "") + "</span>";
+      case "list":
+        if (!v.v.length) return '<span class="lista-vuota">ArrayList vuota · size 0</span>';
+        return '<span class="arr lista" title="ArrayList: size ' + v.len + (v.cap ? ", capacità interna " + v.cap : "") + '">' + v.v.map(function (x, i) {
+          var p = prec && prec.t === "list" && prec.v[i];
+          var cam = !prec || prec.t !== "list" ? false : !p || JSON.stringify(p) !== JSON.stringify(x);
+          return '<span class="cella' + (cam ? " cambiata" : "") + '"><b>' + val(x) + "</b><i>" + i + "</i></span>";
+        }).join("") + (v.len > v.v.length ? " …" : "") + '<span class="size">size ' + v.len + "</span></span>";
+      case "ref": return '<span class="ref" data-ref="' + v.id + '">→ ' + esc(v.c) + " #" + v.id + "</span>";
+      case "obj": return '<span class="muted">(oggetto ' + esc(v.c) + ")</span>";
+      default: return esc(v.v);
+    }
+  }
+  function tipoCorto(t) { return t.replace(/^java\.(lang|util)\./, ""); }
+  function nomeMetodo(f) {
+    if (f.m === "<init>") return "costruttore " + f.c;
+    if (f.m === "main") return f.c + ".main";
+    return (f.c ? f.c + "." : "") + f.m + "()";
+  }
+
+  /* ---------- esecuzione passo passo ---------- */
+  function Esecuzione(el, d) {
+    var self = this;
+    var note = [];
+    try { note = JSON.parse(el.getAttribute("data-note") || "[]"); } catch (e) {}
+    var files = Object.keys(d.files);
+    var fileMain = d.main + ".java";
+    if (files.indexOf(fileMain) > 0) { files.splice(files.indexOf(fileMain), 1); files.unshift(fileMain); }
+    var passi = d.steps.slice();
+    passi.push({ fine: true, o: d.output.length, f: passi.length ? passi[passi.length - 1].f : fileMain, stack: [], heap: {} });
+    var i = -1, tab = files[0];
+    var soloCodice = el.hasAttribute("data-solo-codice");
+
+    el.innerHTML =
+      '<div class="tr">' +
+      '<div class="code"><div class="code-head"><div class="tabs" role="tablist"></div><span class="sp"></span><button class="btn" type="button" data-copia>Copia</button></div><pre></pre></div>' +
+      (soloCodice ? "" :
+      '<button class="btn pri tr-avvia" type="button">▶ Esegui passo passo</button>' +
+      '<div class="tr-vivo" hidden>' +
+      '<div class="tr-ctrl"><button class="btn icon" data-v="0" title="Dall\'inizio" type="button">⏮</button>' +
+      '<button class="btn icon" data-v="-1" title="Indietro (freccia sinistra)" type="button">◀ Indietro</button>' +
+      '<button class="btn pri" data-v="1" title="Avanti (freccia destra)" type="button">Avanti ▶</button>' +
+      '<button class="btn icon" data-v="9" title="Fino alla fine" type="button">⏭</button>' +
+      '<input type="range" min="0" value="0" aria-label="Passo"><span class="contatore"></span></div>' +
+      '<p class="tr-spiega">La riga con la freccia <b>→</b> è quella che il computer <b>sta per eseguire</b>. Le variabili mostrano i valori <b>prima</b> di quella riga; in giallo quelle appena cambiate. Puoi usare anche le frecce ← → della tastiera.</p>' +
+      '<div class="tr-nota" aria-live="polite"></div>' +
+      '<div class="tr-pan"><div class="pan tr-vars"><h4>Variabili</h4><div></div></div><div class="pan tr-heap"><h4>Oggetti creati con new</h4><div></div></div></div>' +
+      '<div class="console"><div class="console-head">Terminale (output)</div><pre></pre></div>' +
+      "</div>") + "</div>";
+
+    var tabs = $(".tabs", el), pre = $(".code pre", el);
+    files.forEach(function (f) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = f; b.setAttribute("role", "tab");
+      b.addEventListener("click", function () { tab = f; disegnaCodice(); });
+      tabs.appendChild(b);
+    });
+    var cache = {};
+    function disegnaCodice() {
+      if (!cache[tab]) cache[tab] = righeHtml(d.files[tab].replace(/\s+$/, ""));
+      pre.innerHTML = cache[tab];
+      $$("button", tabs).forEach(function (b) { b.setAttribute("aria-selected", b.textContent === tab); });
+      $(".code-head [data-copia]", el).textContent = files.length > 1 ? "Copia " + tab : "Copia";
+      segna();
+    }
+    $(".code-head [data-copia]", el).addEventListener("click", function (e) { copia(d.files[tab], e.currentTarget); });
+    function segna() {
+      $$(".ln.cur, .ln.prev", pre).forEach(function (x) { x.classList.remove("cur", "prev"); });
+      $$("button", tabs).forEach(function (b) { b.classList.remove("qui"); });
+      if (i < 0) return;
+      var p = passi[i];
+      $$("button", tabs).forEach(function (b) { if (b.textContent === p.f && !p.fine) b.classList.add("qui"); });
+      if (p.fine) return;
+      if (p.f === tab) {
+        var r = pre.children[p.l - 1];
+        if (r) {
+          r.classList.add("cur");
+          var box = pre.getBoundingClientRect(), rb = r.getBoundingClientRect();
+          if (rb.top < box.top || rb.bottom > box.bottom) pre.scrollTop += rb.top - box.top - 60;
+        }
+      }
+      var q = passi[i - 1];
+      if (q && !q.fine && q.f === tab && !(q.l === p.l && q.f === p.f)) {
+        var rp = pre.children[q.l - 1];
+        if (rp) rp.classList.add("prev");
+      }
+    }
+    disegnaCodice();
+    if (soloCodice) return;
+
+    var vivo = $(".tr-vivo", el), range = $("input[type=range]", el), cont = $(".contatore", el);
+    range.max = passi.length - 1;
+    $(".tr-avvia", el).addEventListener("click", function (e) {
+      e.currentTarget.hidden = true; vivo.hidden = false; vai(0);
+      $('[data-v="1"]', el).focus();
+    });
+    $$(".tr-ctrl [data-v]", el).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var v = +b.getAttribute("data-v");
+        vai(v === 0 ? 0 : v === 9 ? passi.length - 1 : i + v);
+      });
+    });
+    range.addEventListener("input", function () { vai(+range.value); });
+    el.addEventListener("keydown", function (e) {
+      if (vivo.hidden || e.target.tagName === "INPUT" && e.target.type !== "range") return;
+      if (e.key === "ArrowRight") { vai(i + 1); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { vai(i - 1); e.preventDefault(); }
+    });
+
+    function vai(n) {
+      n = Math.max(0, Math.min(passi.length - 1, n));
+      i = n;
+      var p = passi[i];
+      if (!p.fine && p.f !== tab) tab = p.f, disegnaCodice(); else segna();
+      range.value = i;
+      cont.textContent = p.fine ? "fine" : "passo " + (i + 1) + " di " + (passi.length - 1);
+      // nota
+      var nota = "";
+      if (p.ret) nota += '<div class="ret">↩ ' + esc(p.ret.m.replace(/^.*\./, "")) + "() ha restituito " + val(p.ret.v) + "</div>";
+      if (p.fine) nota += "<div>Il programma è finito: il metodo <code>main</code> è arrivato all'ultima parentesi graffa.</div>";
+      else note.forEach(function (n) {
+        if (n.riga === p.l && (!n.file || n.file === p.f)) nota += "<div>" + n.testo + "</div>";
+      });
+      $(".tr-nota", el).innerHTML = nota;
+      // variabili
+      var prec = passi[i - 1];
+      var vh = "";
+      var stack = p.stack.slice().reverse();
+      if (!stack.length) vh = '<div class="vuoto">Nessun metodo in esecuzione.</div>';
+      stack.forEach(function (f, k) {
+        var depth = p.stack.length - 1 - k;
+        var pf = prec && prec.stack[depth] && prec.stack[depth].m === f.m && prec.stack[depth].c === f.c ? prec.stack[depth] : null;
+        var pv = {};
+        if (pf) pf.vars.forEach(function (x) { pv[x[0]] = x[2]; });
+        vh += '<div class="frame' + (k === 0 ? " att" : "") + '"><div class="frame-t">' + esc(nomeMetodo(f)) +
+          (k === 0 ? "<small>sta eseguendo</small>" : "<small>aspetta che finisca il metodo chiamato</small>") +
+          (f.this ? '<small>this = </small>' + val(f.this) : "") + "</div>";
+        if (!f.vars.length) vh += '<div class="vuoto">nessuna variabile locale (ancora)</div>';
+        else {
+          vh += '<table class="vars">';
+          f.vars.forEach(function (x) {
+            var cam = pf && (!(x[0] in pv) || JSON.stringify(pv[x[0]]) !== JSON.stringify(x[2]));
+            vh += '<tr class="' + (cam ? "cambiata" : "") + '"><td class="nome">' + esc(x[0]) + '</td><td class="tipo">' + esc(tipoCorto(x[1])) + '</td><td class="val">' + val(x[2], pf && pv[x[0]]) + "</td></tr>";
+          });
+          vh += "</table>";
+        }
+        vh += "</div>";
+      });
+      if (p.static) {
+        vh += '<div class="frame"><div class="frame-t">variabili static</div><table class="vars">';
+        p.static.forEach(function (x) { vh += '<tr><td class="nome">' + esc(x[0]) + '</td><td class="tipo">' + esc(tipoCorto(x[1])) + '</td><td class="val">' + val(x[2]) + "</td></tr>"; });
+        vh += "</table></div>";
+      }
+      $(".tr-vars > div", el).innerHTML = vh;
+      // heap
+      var ids = Object.keys(p.heap).sort(function (a, b) { return a - b; });
+      var hh = ids.length ? "" : '<div class="vuoto">Nessun oggetto creato con new (Scanner e String non sono mostrati qui).</div>';
+      ids.forEach(function (id) {
+        var o = p.heap[id], po = prec && prec.heap && prec.heap[id];
+        var pv = {};
+        if (po) po.f.forEach(function (x) { pv[x[0]] = x[2]; });
+        hh += '<div class="obj" data-obj="' + id + '"><div class="obj-t">' + esc(o.c) + " #" + id + "</div>";
+        if (!o.f.length) hh += '<div class="vuoto">nessun attributo</div>';
+        else {
+          hh += '<table class="vars">';
+          o.f.forEach(function (x) {
+            var cam = prec && (!po || JSON.stringify(pv[x[0]]) !== JSON.stringify(x[2]));
+            hh += '<tr class="' + (cam ? "cambiata" : "") + '"><td class="nome">' + esc(x[0]) + '</td><td class="tipo">' + esc(tipoCorto(x[1])) + '</td><td class="val">' + val(x[2], po && pv[x[0]]) + "</td></tr>";
+          });
+          hh += "</table>";
+        }
+        hh += "</div>";
+      });
+      $(".tr-heap > div", el).innerHTML = hh;
+      // console
+      var out = d.output.slice(0, p.o);
+      $(".console pre", el).innerHTML = consoleHtml(out) + (p.fine ? '\n<span class="fine">— programma terminato —</span>' : '<span class="cursore"> </span>');
+    }
+    el.addEventListener("mouseover", function (e) {
+      var r = e.target.closest && e.target.closest("[data-ref]");
+      $$(".obj.evid", el).forEach(function (o) { o.classList.remove("evid"); });
+      if (r) { var o = $('[data-obj="' + r.getAttribute("data-ref") + '"]', el); if (o) o.classList.add("evid"); }
+    });
+  }
+
+  function avviaEsecuzioni(radice) {
+    var els = $$("[data-esecuzione]:not([data-pronto])", radice);
+    if (!els.length) return;
+    dati().then(function (D) {
+      els.forEach(function (el) {
+        el.setAttribute("data-pronto", "");
+        var d = D[el.getAttribute("data-esecuzione")];
+        if (d) new Esecuzione(el, d);
+      });
+    });
+  }
+  function avviaOutput(radice) {
+    var els = $$("[data-output]:not([data-pronto])", radice);
+    if (!els.length) return;
+    dati().then(function (D) {
+      els.forEach(function (el) {
+        el.setAttribute("data-pronto", "");
+        var d = D[el.getAttribute("data-output")];
+        if (d) $("pre", el).innerHTML = consoleHtml(d.output.replace(/\n$/, ""));
+      });
+    });
+  }
+  // le esecuzioni visibili subito; quelle dentro soluzioni/aiuti nascosti quando si aprono
+  avviaEsecuzioni(document);
+  avviaOutput(document);
+
+  /* ---------- animazioni (ordinamento, ricerca, array che crescono) ---------- */
+  function casuali(n, max, distinti) {
+    var r = [], usati = {};
+    while (r.length < n) {
+      var x = 1 + Math.floor(Math.random() * max);
+      if (distinti && usati[x]) continue;
+      usati[x] = 1; r.push(x);
+    }
+    return r;
+  }
+  var ALGO = {
+    bubble: function (v) {
+      var a = v.slice(), n = a.length, F = [], conf = 0, sc = 0, ok = {};
+      function fr(t, hl, ptr) { var h = {}; for (var k in ok) h[k] = "ok"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: a.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { confronti: conf, scambi: sc } }); }
+      fr("Parto dall'inizio. Confronto ogni elemento con quello <b>subito dopo</b>: se sono nell'ordine sbagliato li scambio.");
+      for (var giro = 0; giro < n - 1; giro++) {
+        var scambiato = false;
+        for (var j = 0; j < n - 1 - giro; j++) {
+          conf++;
+          var p = {}; p[j] = "j"; p[j + 1] = "j+1";
+          var h = {}; h[j] = "conf"; h[j + 1] = "conf";
+          if (a[j] > a[j + 1]) {
+            fr("Giro " + (giro + 1) + ": confronto <code>v[" + j + "]</code> = " + a[j] + " e <code>v[" + (j + 1) + "]</code> = " + a[j + 1] + ". " + a[j] + " &gt; " + a[j + 1] + ": sono nell'ordine sbagliato, <b>li scambio</b>.", h, p);
+            var t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; sc++; scambiato = true;
+            var h2 = {}; h2[j] = "scambio"; h2[j + 1] = "scambio";
+            fr("Scambiati: ora " + a[j] + " viene prima di " + a[j + 1] + ".", h2, p);
+          } else {
+            fr("Giro " + (giro + 1) + ": confronto <code>v[" + j + "]</code> = " + a[j] + " e <code>v[" + (j + 1) + "]</code> = " + a[j + 1] + ". Sono già in ordine: non faccio niente.", h, p);
+          }
+        }
+        ok[n - 1 - giro] = 1;
+        if (!scambiato) {
+          for (var k = 0; k < n; k++) ok[k] = 1;
+          fr("In tutto il giro " + (giro + 1) + " non ho fatto <b>nessuno scambio</b>: vuol dire che l'array è già ordinato. Con il controllo <code>scambiato</code> mi fermo qui.");
+          return F;
+        }
+        fr("Fine del giro " + (giro + 1) + ": il più grande tra quelli rimasti (" + a[n - 1 - giro] + ") è \"salito\" in fondo come una bolla. È al suo posto: non lo tocco più.");
+      }
+      ok[0] = 1;
+      fr("Ordinato! " + conf + " confronti e " + sc + " scambi.");
+      return F;
+    },
+    selection: function (v) {
+      var a = v.slice(), n = a.length, F = [], conf = 0, sc = 0, ok = {};
+      function fr(t, hl, ptr) { var h = {}; for (var k in ok) h[k] = "ok"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: a.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { confronti: conf, scambi: sc } }); }
+      fr("Per ogni posizione <code>i</code> cerco il <b>minimo</b> tra gli elementi da <code>i</code> in poi, poi lo scambio con quello in posizione <code>i</code>.");
+      for (var i = 0; i < n - 1; i++) {
+        var min = i, p = {}, h = {};
+        p[i] = "i"; h[i] = "min";
+        fr("Posizione " + i + ": per ora il minimo è <code>v[" + i + "]</code> = " + a[i] + ".", h, p);
+        for (var j = i + 1; j < n; j++) {
+          conf++;
+          p = {}; p[i] = "i"; p[j] = "j"; if (min !== i) p[min] = "min";
+          h = {}; h[min] = "min"; h[j] = "conf";
+          if (a[j] < a[min]) {
+            fr("Confronto " + a[j] + " con il minimo " + a[min] + ": " + a[j] + " è più piccolo, <b>è il nuovo minimo</b>.", h, p);
+            min = j;
+          } else {
+            fr("Confronto " + a[j] + " con il minimo " + a[min] + ": non è più piccolo.", h, p);
+          }
+        }
+        p = {}; p[i] = "i"; p[min] = min === i ? "i = min" : "min";
+        if (min !== i) {
+          var t = a[i]; a[i] = a[min]; a[min] = t; sc++;
+          h = {}; h[i] = "scambio"; h[min] = "scambio";
+          fr("Scambio <code>v[" + i + "]</code> con <code>v[" + min + "]</code>: il minimo (" + a[i] + ") va in posizione " + i + ".", h, p);
+        } else {
+          fr("Il minimo è già in posizione " + i + ": nessuno scambio.", {}, p);
+        }
+        ok[i] = 1;
+      }
+      ok[n - 1] = 1;
+      fr("Ordinato! " + conf + " confronti e " + sc + " scambi. L'ultimo elemento è per forza al suo posto.");
+      return F;
+    },
+    insertion: function (v) {
+      var a = v.slice(), n = a.length, F = [], conf = 0, sp = 0, ord = 1;
+      function fr(t, hl, ptr) { var h = {}; for (var k = 0; k < ord; k++) h[k] = "ok"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: a.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { confronti: conf, spostamenti: sp } }); }
+      fr("La parte verde è già ordinata (all'inizio è solo il primo elemento). Prendo uno alla volta gli altri e li <b>inserisco al posto giusto</b> nella parte ordinata, come le carte in mano.");
+      for (var i = 1; i < n; i++) {
+        var chiave = a[i], j = i - 1, p = {}, h = {};
+        p[i] = "i"; h[i] = "chiave";
+        fr("Prendo <code>chiave</code> = " + chiave + " (posizione " + i + ") e cerco dove inserirlo a sinistra.", h, p);
+        while (j >= 0) {
+          conf++;
+          p = {}; p[j] = "j"; h = {}; h[j] = "conf";
+          if (a[j] > chiave) {
+            fr(a[j] + " &gt; " + chiave + ": sposto " + a[j] + " di un posto a destra.", h, p);
+            a[j + 1] = a[j]; sp++;
+            h = {}; h[j + 1] = "scambio";
+            fr("Spostato. Ora c'è un \"buco\" in posizione " + j + " (per il momento il valore è doppio).", h, p);
+            j--;
+          } else {
+            fr(a[j] + " ≤ " + chiave + ": mi fermo, la chiave va subito dopo.", h, p);
+            break;
+          }
+        }
+        a[j + 1] = chiave; ord = i + 1;
+        p = {}; p[j + 1] = "chiave"; h = {}; h[j + 1] = "nuovo";
+        fr("Metto la chiave " + chiave + " in posizione " + (j + 1) + ".", h, p);
+      }
+      fr("Ordinato! " + conf + " confronti e " + sp + " spostamenti.");
+      return F;
+    },
+    lineare: function (v, x) {
+      var F = [], conf = 0, fuori = {};
+      function fr(t, hl, ptr) { var h = {}; for (var k in fuori) h[k] = "fuori"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: v.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { confronti: conf } }); }
+      fr("Cerco " + x + " guardando gli elementi <b>uno alla volta</b>, dall'inizio.");
+      for (var i = 0; i < v.length; i++) {
+        conf++;
+        var p = {}; p[i] = "i"; var h = {};
+        if (v[i] === x) { h[i] = "trovato"; fr("<code>v[" + i + "]</code> = " + v[i] + ": <b>trovato</b> in posizione " + i + " dopo " + conf + " confronti.", h, p); return F; }
+        h[i] = "conf";
+        fr("<code>v[" + i + "]</code> = " + v[i] + ": non è " + x + ", vado avanti.", h, p);
+        fuori[i] = 1;
+      }
+      fr("Ho guardato tutti gli elementi: " + x + " <b>non c'è</b>. Mi sono serviti " + conf + " confronti (tutti!).");
+      return F;
+    },
+    binaria: function (v, x) {
+      var F = [], conf = 0, sx = 0, dx = v.length - 1;
+      function fr(t, hl, ptr) { var h = {}; for (var k = 0; k < v.length; k++) if (k < sx || k > dx) h[k] = "fuori"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: v.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { confronti: conf } }); }
+      function pp(m) { var p = {}; p[sx] = "sx"; p[dx] = (p[dx] ? p[dx] + " " : "") + "dx"; if (m !== undefined) p[m] = (p[m] ? p[m] + " " : "") + "medio"; return p; }
+      fr("L'array è <b>ordinato</b>. Cerco " + x + " tra <code>sx</code> = " + sx + " e <code>dx</code> = " + dx + ".", {}, pp());
+      while (sx <= dx) {
+        var m = Math.floor((sx + dx) / 2), h = {};
+        conf++; h[m] = "conf";
+        if (v[m] === x) { h[m] = "trovato"; fr("<code>medio</code> = (" + sx + " + " + dx + ") / 2 = " + m + ". <code>v[" + m + "]</code> = " + v[m] + ": <b>trovato</b> dopo " + conf + " confronti!", h, pp(m)); return F; }
+        if (v[m] < x) {
+          fr("<code>medio</code> = (" + sx + " + " + dx + ") / 2 = " + m + ". <code>v[" + m + "]</code> = " + v[m] + " è <b>più piccolo</b> di " + x + ": il numero, se c'è, è a destra. Scarto la metà sinistra: <code>sx = medio + 1</code>.", h, pp(m));
+          sx = m + 1;
+        } else {
+          fr("<code>medio</code> = (" + sx + " + " + dx + ") / 2 = " + m + ". <code>v[" + m + "]</code> = " + v[m] + " è <b>più grande</b> di " + x + ": il numero, se c'è, è a sinistra. Scarto la metà destra: <code>dx = medio - 1</code>.", h, pp(m));
+          dx = m - 1;
+        }
+        if (sx <= dx) fr("Ora cerco tra <code>sx</code> = " + sx + " e <code>dx</code> = " + dx + ".", {}, pp());
+      }
+      fr("<code>sx</code> (" + sx + ") è diventato più grande di <code>dx</code> (" + dx + "): non è rimasto niente in cui cercare. " + x + " <b>non c'è</b>. Confronti: " + conf + ".");
+      return F;
+    },
+    inserisci: function (v, x, quanti, pos) {
+      var a = v.slice(), F = [], sp = 0;
+      function fr(t, hl, ptr) { F.push({ righe: [{ nome: "v", v: a.slice(), hl: hl || {}, ptr: ptr || {}, vuote: quanti }], testo: t, c: { spostamenti: sp }, extra: "quanti = " + quanti }); }
+      fr("Voglio inserire " + x + " in posizione " + pos + ". Le caselle usate sono le prime <code>quanti</code> = " + quanti + "; le altre (tratteggiate) sono libere.", {}, mk(pos, "pos"));
+      for (var i = quanti; i > pos; i--) {
+        a[i] = a[i - 1]; sp++;
+        var h = {}; h[i] = "scambio"; h[i - 1] = "conf";
+        fr("<code>v[" + i + "] = v[" + (i - 1) + "]</code>: sposto " + a[i] + " un posto a destra. Parto dal <b>fondo</b>, altrimenti sovrascriverei i valori.", h, mk(i, "i"));
+      }
+      a[pos] = x; quanti++;
+      var h2 = {}; h2[pos] = "nuovo";
+      fr("La casella " + pos + " è libera: <code>v[" + pos + "] = " + x + "</code> e <code>quanti++</code>.", h2, mk(pos, "pos"));
+      return F;
+      function mk(k, s) { var p = {}; p[k] = s; return p; }
+    },
+    rimuovi: function (v, x, quanti, pos) {
+      var a = v.slice(), F = [], sp = 0;
+      function fr(t, hl, ptr) { F.push({ righe: [{ nome: "v", v: a.slice(), hl: hl || {}, ptr: ptr || {}, vuote: quanti }], testo: t, c: { spostamenti: sp }, extra: "quanti = " + quanti }); }
+      var h0 = {}; h0[pos] = "conf";
+      fr("Voglio togliere l'elemento in posizione " + pos + " (" + a[pos] + "). Sposto a sinistra tutti quelli dopo, così il buco si chiude.", h0, mk(pos, "pos"));
+      for (var i = pos; i < quanti - 1; i++) {
+        a[i] = a[i + 1]; sp++;
+        var h = {}; h[i] = "scambio"; h[i + 1] = "conf";
+        fr("<code>v[" + i + "] = v[" + (i + 1) + "]</code>: sposto " + a[i] + " un posto a sinistra. Qui si parte dall'<b>inizio</b>.", h, mk(i, "i"));
+      }
+      quanti--; a[quanti] = 0;
+      fr("<code>quanti--</code>: ora gli elementi usati sono " + quanti + ". L'ultima casella torna libera (le metto 0 per pulizia).", {}, {});
+      return F;
+      function mk(k, s) { var p = {}; p[k] = s; return p; }
+    },
+    cresci: function (v, x) {
+      var a = v.slice(), n = a.length, nuovo = [], F = [], cop = 0;
+      for (var k = 0; k < n * 2; k++) nuovo.push(0);
+      function fr(t, rv, rn, testoExtra) { F.push({ righe: [rv, rn], testo: t, c: { copiati: cop }, extra: testoExtra }); }
+      fr("L'array <code>v</code> è <b>pieno</b> (" + n + " caselle su " + n + ") e voglio aggiungere " + x + ". Un array non si può allungare: ne creo uno nuovo, <b>lungo il doppio</b>.",
+        { nome: "v", v: a.slice(), hl: {} }, { nome: "nuovo", v: nuovo.slice(), hl: {}, vuote: 0 }, "quanti = " + n);
+      for (var i = 0; i < n; i++) {
+        nuovo[i] = a[i]; cop++;
+        var h1 = {}; h1[i] = "conf"; var h2 = {}; h2[i] = "nuovo"; var p = {}; p[i] = "i";
+        fr("<code>nuovo[" + i + "] = v[" + i + "]</code>: copio " + a[i] + ".", { nome: "v", v: a.slice(), hl: h1, ptr: p }, { nome: "nuovo", v: nuovo.slice(), hl: h2, ptr: p, vuote: i + 1 }, "quanti = " + n);
+      }
+      fr("<code>v = nuovo;</code> Ora la variabile <code>v</code> indica l'array grande. Quello vecchio non serve più: Java lo butta via da solo.",
+        { nome: "(vecchio)", v: a.slice(), hl: {}, spento: true }, { nome: "v", v: nuovo.slice(), hl: {}, vuote: n }, "quanti = " + n);
+      nuovo[n] = x;
+      var h3 = {}; h3[n] = "nuovo";
+      fr("Adesso c'è posto: <code>v[quanti] = " + x + "; quanti++;</code>", { nome: "(vecchio)", v: a.slice(), hl: {}, spento: true }, { nome: "v", v: nuovo.slice(), hl: h3, vuote: n + 1 }, "quanti = " + (n + 1));
+      return F;
+    },
+    scambio: function (v) {
+      var a = v.slice(), F = [], t = "";
+      function fr(txt, hl, th) { F.push({ righe: [{ nome: "v", v: a.slice(), hl: hl || {}, ptr: { 0: "i", 1: "j" } }, { nome: "temp", v: [t], hl: th ? { 0: th } : {}, vuote: t === "" ? 0 : 1, noind: true }], testo: txt }); }
+      fr("Voglio scambiare <code>v[i]</code> e <code>v[j]</code>. Se scrivessi subito <code>v[i] = v[j]</code> perderei il valore di <code>v[i]</code>: prima lo metto da parte.");
+      t = a[0]; fr("<code>int temp = v[i];</code> Il " + t + " è al sicuro in <code>temp</code>.", { 0: "conf" }, "nuovo");
+      a[0] = a[1]; fr("<code>v[i] = v[j];</code> Ora in <code>v[i]</code> c'è " + a[0] + " (il " + t + " qui è stato sovrascritto, ma abbiamo la copia).", { 0: "scambio" });
+      a[1] = t; fr("<code>v[j] = temp;</code> Il " + t + " torna in <code>v[j]</code>. Scambio fatto!", { 1: "scambio" }, "conf");
+      return F;
+    }
+  };
+
+  function Animazione(el) {
+    var tipo = el.getAttribute("data-anima");
+    var barre = ["bubble", "selection", "insertion"].indexOf(tipo) >= 0;
+    var cerca = tipo === "lineare" || tipo === "binaria";
+    var n = +(el.getAttribute("data-n") || (barre ? 8 : cerca ? 12 : 6));
+    var valori = (el.getAttribute("data-valori") || "").split(",").filter(Boolean).map(Number);
+    var x = +(el.getAttribute("data-x") || 0);
+    var F = [], i = 0, timer = null;
+    var titolo = el.getAttribute("data-titolo") || "";
+    el.innerHTML =
+      '<div class="ani">' +
+      (titolo ? '<div class="ani-t">' + esc(titolo) + "</div>" : "") +
+      '<div class="ani-ctrl">' +
+      '<button class="btn icon" data-a="inizio" type="button" title="Dall\'inizio">⏮</button>' +
+      '<button class="btn icon" data-a="-1" type="button" title="Indietro">◀</button>' +
+      '<button class="btn pri" data-a="play" type="button">▶ Avvia</button>' +
+      '<button class="btn icon" data-a="1" type="button" title="Un passo avanti">▶|</button>' +
+      '<label class="ani-vel">Velocità <input type="range" min="1" max="5" value="3" aria-label="Velocità"></label>' +
+      (cerca ? '<label class="ani-cerca">Cerco <input type="number" inputmode="numeric" value="' + x + '" aria-label="Numero da cercare"></label>' : "") +
+      '<button class="btn" data-a="nuovi" type="button">🎲 Nuovi numeri</button>' +
+      "</div>" +
+      '<div class="ani-vista' + (barre ? " barre" : " celle") + '"></div>' +
+      '<div class="ani-info"><span class="ani-cont"></span><span class="ani-passo"></span></div>' +
+      '<div class="ani-testo" aria-live="polite"></div>' +
+      "</div>";
+    var vista = $(".ani-vista", el), testo = $(".ani-testo", el), cont = $(".ani-cont", el), passo = $(".ani-passo", el);
+    var bPlay = $('[data-a="play"]', el), vel = $(".ani-vel input", el), inCerca = $(".ani-cerca input", el);
+
+    function genera(nuovi) {
+      stop();
+      if (nuovi || !valori.length) {
+        if (barre) valori = casuali(n, 20, false);
+        else if (tipo === "binaria") valori = casuali(n, 60, true).sort(function (a, b) { return a - b; });
+        else if (tipo === "lineare") valori = casuali(n, 60, true);
+        else if (tipo === "scambio") valori = casuali(2, 9, true);
+        else valori = casuali(n, 9, false);
+        if (cerca) {
+          x = Math.random() < 0.75 ? valori[Math.floor(Math.random() * valori.length)] : casuali(1, 60)[0];
+          inCerca.value = x;
+        }
+      }
+      if (cerca) x = +inCerca.value;
+      if (tipo === "inserisci" || tipo === "rimuovi") {
+        var cap = valori.length, quanti = cap - 2;
+        var arr = valori.slice(0, quanti).concat([0, 0]);
+        if (tipo === "inserisci") arr = valori.slice(0, quanti - 1).concat([0, 0, 0]), quanti = quanti - 1;
+        var pos = +(el.getAttribute("data-pos") || 1);
+        if (nuovi) pos = Math.floor(Math.random() * (quanti - 1));
+        F = ALGO[tipo](arr, +(el.getAttribute("data-x") || 7), quanti, pos);
+      } else if (tipo === "cresci") F = ALGO.cresci(valori, +(el.getAttribute("data-x") || 9));
+      else F = ALGO[tipo](valori, x);
+      i = 0; disegna();
+    }
+    function disegna() {
+      var f = F[i], max = 1;
+      f.righe.forEach(function (r) { r.v.forEach(function (y) { if (+y > max) max = +y; }); });
+      vista.innerHTML = f.righe.map(function (r) {
+        var h = '<div class="ani-riga' + (r.spento ? " spento" : "") + '">' + (r.nome ? '<span class="ani-nome">' + esc(r.nome) + "</span>" : "") + '<div class="ani-el">';
+        r.v.forEach(function (y, k) {
+          var cls = (r.hl[k] || "") + (r.vuote !== undefined && k >= r.vuote ? " vuota" : "");
+          var pt = r.ptr && r.ptr[k] ? '<em>' + esc(r.ptr[k]) + "</em>" : "<em></em>";
+          if (barre) h += '<div class="ani-b ' + cls + '"><span class="ani-h" style="height:' + Math.max(6, 100 * y / max) + '%"><b>' + y + "</b></span><i>" + k + "</i>" + pt + "</div>";
+          else h += '<div class="ani-c ' + cls + '"><b>' + (y === "" ? "&nbsp;" : y) + "</b>" + (r.noind ? "" : "<i>" + k + "</i>") + pt + "</div>";
+        });
+        return h + "</div></div>";
+      }).join("");
+      testo.innerHTML = f.testo;
+      var c = f.c || {};
+      cont.innerHTML = Object.keys(c).map(function (k) { return k + ": <b>" + c[k] + "</b>"; }).join(" · ") + (f.extra ? (Object.keys(c).length ? " · " : "") + "<code>" + esc(f.extra) + "</code>" : "");
+      passo.textContent = "passo " + (i + 1) + " di " + F.length;
+    }
+    function vai(k) { i = Math.max(0, Math.min(F.length - 1, k)); disegna(); }
+    function stop() { if (timer) clearInterval(timer); timer = null; bPlay.textContent = "▶ Avvia"; }
+    function play() {
+      if (i >= F.length - 1) vai(0);
+      bPlay.textContent = "❚❚ Pausa";
+      var ms = [1600, 1100, 700, 380, 150][vel.value - 1];
+      timer = setInterval(function () { if (i >= F.length - 1) stop(); else vai(i + 1); }, ms);
+    }
+    $$(".ani-ctrl [data-a]", el).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var a = b.getAttribute("data-a");
+        if (a === "play") { if (timer) stop(); else play(); return; }
+        stop();
+        if (a === "inizio") vai(0);
+        else if (a === "nuovi") genera(true);
+        else vai(i + (+a));
+      });
+    });
+    vel.addEventListener("input", function () { if (timer) { stop(); play(); } });
+    if (inCerca) inCerca.addEventListener("change", function () { genera(false); });
+    genera(false);
+  }
+  $$("[data-anima]").forEach(function (el) { new Animazione(el); });
+
+  /* gara fra algoritmi: conta confronti e scambi sugli stessi numeri */
+  function conta(nome, v) {
+    var F = ALGO[nome](v), u = F[F.length - 1].c;
+    return { confronti: u.confronti, scambi: u.scambi !== undefined ? u.scambi : u.spostamenti };
+  }
+  $$("[data-gara]").forEach(function (el) {
+    el.innerHTML = '<div class="ani"><div class="ani-ctrl">' +
+      '<label class="ani-vel">Quanti numeri <select><option>8</option><option selected>20</option><option>50</option><option>100</option></select></label>' +
+      '<button class="btn pri" data-g="caso" type="button">🎲 In ordine casuale</button>' +
+      '<button class="btn" data-g="ord" type="button">Già ordinati</button>' +
+      '<button class="btn" data-g="inv" type="button">Al contrario</button></div>' +
+      '<div class="gara-out"></div></div>';
+    var sel = $("select", el), out = $(".gara-out", el);
+    function corri(modo) {
+      var n = +sel.value, v = casuali(n, 99, false);
+      if (modo === "ord") v.sort(function (a, b) { return a - b; });
+      if (modo === "inv") v.sort(function (a, b) { return b - a; });
+      var ris = [["Bubble sort (con scambiato)", conta("bubble", v)], ["Selection sort", conta("selection", v)], ["Insertion sort", conta("insertion", v)]];
+      var max = 1;
+      ris.forEach(function (r) { max = Math.max(max, r[1].confronti, r[1].scambi); });
+      out.innerHTML = '<p class="small muted">' + n + " numeri " + (modo === "ord" ? "già in ordine" : modo === "inv" ? "in ordine inverso" : "in ordine casuale") + ": " + esc(v.slice(0, 20).join(", ")) + (n > 20 ? ", …" : "") + "</p>" +
+        ris.map(function (r) {
+          return '<div class="gara-r"><b>' + r[0] + '</b><div class="gara-b"><span style="width:' + 100 * r[1].confronti / max + '%" class="gc"></span><small>confronti: ' + r[1].confronti + "</small></div>" +
+            '<div class="gara-b"><span style="width:' + 100 * r[1].scambi / max + '%" class="gs"></span><small>' + (r[0].indexOf("Insertion") === 0 ? "spostamenti" : "scambi") + ": " + r[1].scambi + "</small></div></div>";
+        }).join("");
+    }
+    $$("[data-g]", el).forEach(function (b) { b.addEventListener("click", function () { corri(b.getAttribute("data-g")); }); });
+    sel.addEventListener("change", function () { corri("caso"); });
+    corri("caso");
+  });
+
+  /* ---------- esercizi ---------- */
+  var esercizi = $$(".es");
+  function aggiornaProgresso() {
+    var n = esercizi.length, f = esercizi.filter(function (e) { return e.classList.contains("fatto"); }).length;
+    $$(".progress").forEach(function (p) {
+      if (p.closest(".cap")) return;
+      $(".bar i", p).style.width = (n ? 100 * f / n : 0) + "%";
+      $("span", p).textContent = f + " esercizi fatti su " + n;
+    });
+  }
+  esercizi.forEach(function (es) {
+    var id = es.id;
+    var cb = $(".es-h input", es);
+    if (leggi("fatto:" + id) === "1") { es.classList.add("fatto"); cb.checked = true; }
+    cb.addEventListener("change", function () {
+      es.classList.toggle("fatto", cb.checked);
+      salva("fatto:" + id, cb.checked ? "1" : "0");
+      aggiornaProgresso();
+    });
+    var aiuti = $$(".aiuto-b", es), sol = $(".sol", es), bAiuto = $(".b-aiuto", es), bOut = $(".b-out", es), out = $(".es-output", es);
+    var mostrati = 0;
+    function etichetta() {
+      if (mostrati < aiuti.length) bAiuto.textContent = "💡 Aiuto " + (mostrati + 1) + " di " + aiuti.length;
+      else bAiuto.textContent = "Mostra il codice";
+      bAiuto.className = "btn b-aiuto " + (mostrati < aiuti.length ? "aiuto" : "pri");
+    }
+    if (bAiuto) {
+      etichetta();
+      bAiuto.addEventListener("click", function () {
+        if (mostrati < aiuti.length) {
+          aiuti[mostrati].hidden = false; mostrati++; etichetta();
+        } else {
+          sol.hidden = false; bAiuto.hidden = true; avviaEsecuzioni(sol);
+          sol.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+    if (bOut) bOut.addEventListener("click", function () {
+      out.hidden = !out.hidden;
+      bOut.textContent = out.hidden ? "Mostra output atteso" : "Nascondi output atteso";
+      avviaOutput(es);
+    });
+  });
+  aggiornaProgresso();
+  $$("details").forEach(function (d) { d.addEventListener("toggle", function () { if (d.open) { avviaEsecuzioni(d); avviaOutput(d); } }); });
+
+  /* ---------- indice: avanzamento per capitolo ---------- */
+  $$("a.cap[data-es]").forEach(function (a) {
+    var ids = a.getAttribute("data-es").split(",").filter(Boolean);
+    var p = $(".progress", a);
+    if (!ids.length) { if (p) p.hidden = true; return; }
+    var f = ids.filter(function (id) { return leggi("fatto:" + id) === "1"; }).length;
+    $(".bar i", p).style.width = 100 * f / ids.length + "%";
+    $("span", p).textContent = f + "/" + ids.length + " esercizi";
+  });
+})();
+</script>
+</body>
+</html>

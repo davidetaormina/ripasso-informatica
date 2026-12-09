@@ -289,6 +289,74 @@ code, kbd, .code, .console, .vars, .frame-t, .tabs button {
   .es .code .ln::before, .inpiu .code .ln::before { width: 2.4em; padding-right: .6em; }
   .es .code .ln, .inpiu .code .ln { padding-left: calc(3em + min(var(--ind, 0ch) + 4ch, 40%)); text-indent: calc(-3em - min(var(--ind, 0ch) + 4ch, 40%)); }
 }
+
+/* ---- ArrayList nel riquadro Variabili ---- */
+.arr.lista .cella { border-style: solid; border-color: var(--ok); }
+.arr.lista .cella:first-child { border-radius: 8px 0 0 8px; }
+.arr.lista .size { align-self: center; margin-left: 8px; font: 600 .72rem/1.2 var(--f-ui); color: var(--ok); white-space: nowrap; }
+.lista-vuota { font: 500 .8rem/1.2 var(--f-ui); color: var(--ink-2); font-style: italic; }
+.arr .cella .ref { padding: 0 4px; }
+
+/* ---- animazioni: ordinamento, ricerca, array che crescono ---- */
+.ani { border: 1px solid var(--rule); border-radius: 12px; padding: 14px; display: grid; gap: 12px; background: var(--sheet); min-width: 0; }
+.ani-t { font: 700 1.15rem/1.2 var(--f-display); color: var(--acc-ink); }
+.ani-ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ani-ctrl label { display: inline-flex; gap: 6px; align-items: center; font: 600 .88rem/1.2 var(--f-ui); color: var(--ink-2); }
+.ani-ctrl input[type=range] { width: 90px; accent-color: var(--acc); }
+.ani-ctrl input[type=number], .ani-ctrl select { width: 5.2em; font: 600 1rem/1.2 var(--f-code); padding: 6px 8px; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); color: var(--ink); }
+.ani-ctrl select { width: auto; font-family: var(--f-ui); }
+.ani-vista { display: grid; gap: 14px; min-width: 0; overflow-x: auto; padding-bottom: 2px; }
+.ani-riga { display: flex; gap: 10px; align-items: flex-end; min-width: 0; }
+.ani-riga.spento { opacity: .4; }
+.ani-nome { font: 600 .9rem/1.2 var(--f-code); color: var(--ink-2); min-width: 5.5em; text-align: right; align-self: center; }
+.ani-el { display: flex; gap: 4px; flex: 1; min-width: 0; }
+.barre .ani-el { height: 230px; align-items: stretch; padding-top: 1.5em; }
+.ani-b { flex: 1 1 0; min-width: 22px; display: grid; grid-template-rows: 1fr auto auto; text-align: center; }
+.ani-b .ani-h { align-self: end; display: flex; align-items: flex-start; justify-content: center; background: var(--rule-strong); border-radius: 6px 6px 2px 2px; transition: height .25s, background .2s; min-height: 6px; }
+.ani-b .ani-h b { font: 600 .8rem/1.6 var(--f-code); color: var(--ink); transform: translateY(-1.5em); }
+.ani-b i, .ani-c i { font: 400 .7rem/1.4 var(--f-ui); color: var(--ink-2); font-style: normal; }
+.ani-b em, .ani-c em { font: 700 .72rem/1.3 var(--f-code); color: var(--acc-ink); font-style: normal; min-height: 1.3em; white-space: nowrap; }
+.ani-c { display: grid; text-align: center; flex: 0 1 3em; min-width: 2.4em; }
+.ani-c b { font: 600 1.05rem/1 var(--f-code); padding: 12px 6px; border: 2px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); transition: background .2s, border-color .2s; }
+.ani-c.vuota b { border-style: dashed; color: var(--ink-2); background: transparent; opacity: .55; }
+.ani-b.conf .ani-h, .ani-c.conf b { background: var(--blue-soft); border-color: var(--blue); box-shadow: inset 0 0 0 2px var(--blue); }
+.ani-b.scambio .ani-h, .ani-c.scambio b { background: var(--acc); border-color: var(--acc); color: var(--on-acc); }
+.ani-b.scambio .ani-h b { color: var(--ink); }
+.ani-b.ok .ani-h, .ani-c.ok b { background: var(--ok); border-color: var(--ok); }
+.ani-c.ok b { color: #fff; }
+.ani-b.min .ani-h, .ani-c.min b { background: var(--plus); border-color: var(--plus); }
+.ani-b.chiave .ani-h, .ani-c.chiave b { background: var(--focus); border-color: var(--focus); }
+.ani-b.nuovo .ani-h, .ani-c.nuovo b { background: var(--mark); border-color: var(--warn); color: var(--ink); }
+.ani-c.fuori b { opacity: .3; }
+.ani-c.trovato b { background: var(--ok); border-color: var(--ok); color: #fff; box-shadow: 0 0 0 3px var(--focus); }
+.ani-info { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; font: 500 .9rem/1.3 var(--f-ui); color: var(--ink-2); }
+.ani-info b { color: var(--ink); }
+.ani-testo { background: var(--acc-soft); border-radius: 10px; padding: 10px 14px; font: 400 1rem/1.5 var(--f-body); min-height: 3.2em; }
+.legenda-an { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 500 .85rem/1.3 var(--f-ui); color: var(--ink-2); }
+.legenda-an span::before { content: ""; display: inline-block; width: .9em; height: .9em; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+.gara-out { display: grid; gap: 12px; }
+.gara-r { display: grid; gap: 4px; }
+.gara-r > b { font: 700 1.05rem/1.2 var(--f-display); }
+.gara-b { display: flex; align-items: center; gap: 8px; }
+.gara-b span { display: block; height: 14px; border-radius: 4px; min-width: 2px; transition: width .4s; }
+.gara-b .gc { background: var(--blue); } .gara-b .gs { background: var(--acc); }
+.gara-b small { font: 500 .82rem/1 var(--f-ui); color: var(--ink-2); white-space: nowrap; }
+@media (max-width: 560px) {
+  .barre .ani-el { height: 170px; gap: 2px; }
+  .ani-b { min-width: 16px; }
+  .ani-b .ani-h b { font-size: .68rem; }
+  .ani-c { min-width: 1.75em; }
+  .ani-c b { padding: 9px 3px; font-size: .92rem; }
+  .ani-nome { min-width: 0; font-size: .78rem; }
+  .ani-riga { gap: 6px; }
+  .ani { padding: 10px; }
+}
+@media print { .ani-ctrl { display: none !important; } }
+@media (max-width: 560px) {
+  .vars td { padding: 4px 6px; }
+  .vars td.tipo { white-space: normal; overflow-wrap: anywhere; max-width: 6.5em; min-width: 4.8em; }
+  .arr .cella .ref { white-space: normal; }
+}
 </style>
 </head>
 <body>
@@ -533,9 +601,12 @@ System.out.println("Somma dei pari: "+a);
           return '<span class="cella' + (cam ? " cambiata" : "") + '"><b>' + val(x) + "</b><i>" + i + "</i></span>";
         }).join("") + (v.len > v.v.length ? " …" : "") + "</span>";
       case "list":
-        return "ArrayList " + (v.v.length ? '<span class="arr">' + v.v.map(function (x, i) {
-          return '<span class="cella"><b>' + val(x) + "</b><i>" + i + "</i></span>";
-        }).join("") + "</span>" : '<span class="muted">vuota (size 0)</span>');
+        if (!v.v.length) return '<span class="lista-vuota">ArrayList vuota · size 0</span>';
+        return '<span class="arr lista" title="ArrayList: size ' + v.len + (v.cap ? ", capacità interna " + v.cap : "") + '">' + v.v.map(function (x, i) {
+          var p = prec && prec.t === "list" && prec.v[i];
+          var cam = !prec || prec.t !== "list" ? false : !p || JSON.stringify(p) !== JSON.stringify(x);
+          return '<span class="cella' + (cam ? " cambiata" : "") + '"><b>' + val(x) + "</b><i>" + i + "</i></span>";
+        }).join("") + (v.len > v.v.length ? " …" : "") + '<span class="size">size ' + v.len + "</span></span>";
       case "ref": return '<span class="ref" data-ref="' + v.id + '">→ ' + esc(v.c) + " #" + v.id + "</span>";
       case "obj": return '<span class="muted">(oggetto ' + esc(v.c) + ")</span>";
       default: return esc(v.v);
@@ -738,6 +809,331 @@ System.out.println("Somma dei pari: "+a);
   // le esecuzioni visibili subito; quelle dentro soluzioni/aiuti nascosti quando si aprono
   avviaEsecuzioni(document);
   avviaOutput(document);
+
+  /* ---------- animazioni (ordinamento, ricerca, array che crescono) ---------- */
+  function casuali(n, max, distinti) {
+    var r = [], usati = {};
+    while (r.length < n) {
+      var x = 1 + Math.floor(Math.random() * max);
+      if (distinti && usati[x]) continue;
+      usati[x] = 1; r.push(x);
+    }
+    return r;
+  }
+  var ALGO = {
+    bubble: function (v) {
+      var a = v.slice(), n = a.length, F = [], conf = 0, sc = 0, ok = {};
+      function fr(t, hl, ptr) { var h = {}; for (var k in ok) h[k] = "ok"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: a.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { confronti: conf, scambi: sc } }); }
+      fr("Parto dall'inizio. Confronto ogni elemento con quello <b>subito dopo</b>: se sono nell'ordine sbagliato li scambio.");
+      for (var giro = 0; giro < n - 1; giro++) {
+        var scambiato = false;
+        for (var j = 0; j < n - 1 - giro; j++) {
+          conf++;
+          var p = {}; p[j] = "j"; p[j + 1] = "j+1";
+          var h = {}; h[j] = "conf"; h[j + 1] = "conf";
+          if (a[j] > a[j + 1]) {
+            fr("Giro " + (giro + 1) + ": confronto <code>v[" + j + "]</code> = " + a[j] + " e <code>v[" + (j + 1) + "]</code> = " + a[j + 1] + ". " + a[j] + " &gt; " + a[j + 1] + ": sono nell'ordine sbagliato, <b>li scambio</b>.", h, p);
+            var t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; sc++; scambiato = true;
+            var h2 = {}; h2[j] = "scambio"; h2[j + 1] = "scambio";
+            fr("Scambiati: ora " + a[j] + " viene prima di " + a[j + 1] + ".", h2, p);
+          } else {
+            fr("Giro " + (giro + 1) + ": confronto <code>v[" + j + "]</code> = " + a[j] + " e <code>v[" + (j + 1) + "]</code> = " + a[j + 1] + ". Sono già in ordine: non faccio niente.", h, p);
+          }
+        }
+        ok[n - 1 - giro] = 1;
+        if (!scambiato) {
+          for (var k = 0; k < n; k++) ok[k] = 1;
+          fr("In tutto il giro " + (giro + 1) + " non ho fatto <b>nessuno scambio</b>: vuol dire che l'array è già ordinato. Con il controllo <code>scambiato</code> mi fermo qui.");
+          return F;
+        }
+        fr("Fine del giro " + (giro + 1) + ": il più grande tra quelli rimasti (" + a[n - 1 - giro] + ") è \"salito\" in fondo come una bolla. È al suo posto: non lo tocco più.");
+      }
+      ok[0] = 1;
+      fr("Ordinato! " + conf + " confronti e " + sc + " scambi.");
+      return F;
+    },
+    selection: function (v) {
+      var a = v.slice(), n = a.length, F = [], conf = 0, sc = 0, ok = {};
+      function fr(t, hl, ptr) { var h = {}; for (var k in ok) h[k] = "ok"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: a.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { confronti: conf, scambi: sc } }); }
+      fr("Per ogni posizione <code>i</code> cerco il <b>minimo</b> tra gli elementi da <code>i</code> in poi, poi lo scambio con quello in posizione <code>i</code>.");
+      for (var i = 0; i < n - 1; i++) {
+        var min = i, p = {}, h = {};
+        p[i] = "i"; h[i] = "min";
+        fr("Posizione " + i + ": per ora il minimo è <code>v[" + i + "]</code> = " + a[i] + ".", h, p);
+        for (var j = i + 1; j < n; j++) {
+          conf++;
+          p = {}; p[i] = "i"; p[j] = "j"; if (min !== i) p[min] = "min";
+          h = {}; h[min] = "min"; h[j] = "conf";
+          if (a[j] < a[min]) {
+            fr("Confronto " + a[j] + " con il minimo " + a[min] + ": " + a[j] + " è più piccolo, <b>è il nuovo minimo</b>.", h, p);
+            min = j;
+          } else {
+            fr("Confronto " + a[j] + " con il minimo " + a[min] + ": non è più piccolo.", h, p);
+          }
+        }
+        p = {}; p[i] = "i"; p[min] = min === i ? "i = min" : "min";
+        if (min !== i) {
+          var t = a[i]; a[i] = a[min]; a[min] = t; sc++;
+          h = {}; h[i] = "scambio"; h[min] = "scambio";
+          fr("Scambio <code>v[" + i + "]</code> con <code>v[" + min + "]</code>: il minimo (" + a[i] + ") va in posizione " + i + ".", h, p);
+        } else {
+          fr("Il minimo è già in posizione " + i + ": nessuno scambio.", {}, p);
+        }
+        ok[i] = 1;
+      }
+      ok[n - 1] = 1;
+      fr("Ordinato! " + conf + " confronti e " + sc + " scambi. L'ultimo elemento è per forza al suo posto.");
+      return F;
+    },
+    insertion: function (v) {
+      var a = v.slice(), n = a.length, F = [], conf = 0, sp = 0, ord = 1;
+      function fr(t, hl, ptr) { var h = {}; for (var k = 0; k < ord; k++) h[k] = "ok"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: a.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { confronti: conf, spostamenti: sp } }); }
+      fr("La parte verde è già ordinata (all'inizio è solo il primo elemento). Prendo uno alla volta gli altri e li <b>inserisco al posto giusto</b> nella parte ordinata, come le carte in mano.");
+      for (var i = 1; i < n; i++) {
+        var chiave = a[i], j = i - 1, p = {}, h = {};
+        p[i] = "i"; h[i] = "chiave";
+        fr("Prendo <code>chiave</code> = " + chiave + " (posizione " + i + ") e cerco dove inserirlo a sinistra.", h, p);
+        while (j >= 0) {
+          conf++;
+          p = {}; p[j] = "j"; h = {}; h[j] = "conf";
+          if (a[j] > chiave) {
+            fr(a[j] + " &gt; " + chiave + ": sposto " + a[j] + " di un posto a destra.", h, p);
+            a[j + 1] = a[j]; sp++;
+            h = {}; h[j + 1] = "scambio";
+            fr("Spostato. Ora c'è un \"buco\" in posizione " + j + " (per il momento il valore è doppio).", h, p);
+            j--;
+          } else {
+            fr(a[j] + " ≤ " + chiave + ": mi fermo, la chiave va subito dopo.", h, p);
+            break;
+          }
+        }
+        a[j + 1] = chiave; ord = i + 1;
+        p = {}; p[j + 1] = "chiave"; h = {}; h[j + 1] = "nuovo";
+        fr("Metto la chiave " + chiave + " in posizione " + (j + 1) + ".", h, p);
+      }
+      fr("Ordinato! " + conf + " confronti e " + sp + " spostamenti.");
+      return F;
+    },
+    lineare: function (v, x) {
+      var F = [], conf = 0, fuori = {};
+      function fr(t, hl, ptr) { var h = {}; for (var k in fuori) h[k] = "fuori"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: v.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { confronti: conf } }); }
+      fr("Cerco " + x + " guardando gli elementi <b>uno alla volta</b>, dall'inizio.");
+      for (var i = 0; i < v.length; i++) {
+        conf++;
+        var p = {}; p[i] = "i"; var h = {};
+        if (v[i] === x) { h[i] = "trovato"; fr("<code>v[" + i + "]</code> = " + v[i] + ": <b>trovato</b> in posizione " + i + " dopo " + conf + " confronti.", h, p); return F; }
+        h[i] = "conf";
+        fr("<code>v[" + i + "]</code> = " + v[i] + ": non è " + x + ", vado avanti.", h, p);
+        fuori[i] = 1;
+      }
+      fr("Ho guardato tutti gli elementi: " + x + " <b>non c'è</b>. Mi sono serviti " + conf + " confronti (tutti!).");
+      return F;
+    },
+    binaria: function (v, x) {
+      var F = [], conf = 0, sx = 0, dx = v.length - 1;
+      function fr(t, hl, ptr) { var h = {}; for (var k = 0; k < v.length; k++) if (k < sx || k > dx) h[k] = "fuori"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: v.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { confronti: conf } }); }
+      function pp(m) { var p = {}; p[sx] = "sx"; p[dx] = (p[dx] ? p[dx] + " " : "") + "dx"; if (m !== undefined) p[m] = (p[m] ? p[m] + " " : "") + "medio"; return p; }
+      fr("L'array è <b>ordinato</b>. Cerco " + x + " tra <code>sx</code> = " + sx + " e <code>dx</code> = " + dx + ".", {}, pp());
+      while (sx <= dx) {
+        var m = Math.floor((sx + dx) / 2), h = {};
+        conf++; h[m] = "conf";
+        if (v[m] === x) { h[m] = "trovato"; fr("<code>medio</code> = (" + sx + " + " + dx + ") / 2 = " + m + ". <code>v[" + m + "]</code> = " + v[m] + ": <b>trovato</b> dopo " + conf + " confronti!", h, pp(m)); return F; }
+        if (v[m] < x) {
+          fr("<code>medio</code> = (" + sx + " + " + dx + ") / 2 = " + m + ". <code>v[" + m + "]</code> = " + v[m] + " è <b>più piccolo</b> di " + x + ": il numero, se c'è, è a destra. Scarto la metà sinistra: <code>sx = medio + 1</code>.", h, pp(m));
+          sx = m + 1;
+        } else {
+          fr("<code>medio</code> = (" + sx + " + " + dx + ") / 2 = " + m + ". <code>v[" + m + "]</code> = " + v[m] + " è <b>più grande</b> di " + x + ": il numero, se c'è, è a sinistra. Scarto la metà destra: <code>dx = medio - 1</code>.", h, pp(m));
+          dx = m - 1;
+        }
+        if (sx <= dx) fr("Ora cerco tra <code>sx</code> = " + sx + " e <code>dx</code> = " + dx + ".", {}, pp());
+      }
+      fr("<code>sx</code> (" + sx + ") è diventato più grande di <code>dx</code> (" + dx + "): non è rimasto niente in cui cercare. " + x + " <b>non c'è</b>. Confronti: " + conf + ".");
+      return F;
+    },
+    inserisci: function (v, x, quanti, pos) {
+      var a = v.slice(), F = [], sp = 0;
+      function fr(t, hl, ptr) { F.push({ righe: [{ nome: "v", v: a.slice(), hl: hl || {}, ptr: ptr || {}, vuote: quanti }], testo: t, c: { spostamenti: sp }, extra: "quanti = " + quanti }); }
+      fr("Voglio inserire " + x + " in posizione " + pos + ". Le caselle usate sono le prime <code>quanti</code> = " + quanti + "; le altre (tratteggiate) sono libere.", {}, mk(pos, "pos"));
+      for (var i = quanti; i > pos; i--) {
+        a[i] = a[i - 1]; sp++;
+        var h = {}; h[i] = "scambio"; h[i - 1] = "conf";
+        fr("<code>v[" + i + "] = v[" + (i - 1) + "]</code>: sposto " + a[i] + " un posto a destra. Parto dal <b>fondo</b>, altrimenti sovrascriverei i valori.", h, mk(i, "i"));
+      }
+      a[pos] = x; quanti++;
+      var h2 = {}; h2[pos] = "nuovo";
+      fr("La casella " + pos + " è libera: <code>v[" + pos + "] = " + x + "</code> e <code>quanti++</code>.", h2, mk(pos, "pos"));
+      return F;
+      function mk(k, s) { var p = {}; p[k] = s; return p; }
+    },
+    rimuovi: function (v, x, quanti, pos) {
+      var a = v.slice(), F = [], sp = 0;
+      function fr(t, hl, ptr) { F.push({ righe: [{ nome: "v", v: a.slice(), hl: hl || {}, ptr: ptr || {}, vuote: quanti }], testo: t, c: { spostamenti: sp }, extra: "quanti = " + quanti }); }
+      var h0 = {}; h0[pos] = "conf";
+      fr("Voglio togliere l'elemento in posizione " + pos + " (" + a[pos] + "). Sposto a sinistra tutti quelli dopo, così il buco si chiude.", h0, mk(pos, "pos"));
+      for (var i = pos; i < quanti - 1; i++) {
+        a[i] = a[i + 1]; sp++;
+        var h = {}; h[i] = "scambio"; h[i + 1] = "conf";
+        fr("<code>v[" + i + "] = v[" + (i + 1) + "]</code>: sposto " + a[i] + " un posto a sinistra. Qui si parte dall'<b>inizio</b>.", h, mk(i, "i"));
+      }
+      quanti--; a[quanti] = 0;
+      fr("<code>quanti--</code>: ora gli elementi usati sono " + quanti + ". L'ultima casella torna libera (le metto 0 per pulizia).", {}, {});
+      return F;
+      function mk(k, s) { var p = {}; p[k] = s; return p; }
+    },
+    cresci: function (v, x) {
+      var a = v.slice(), n = a.length, nuovo = [], F = [], cop = 0;
+      for (var k = 0; k < n * 2; k++) nuovo.push(0);
+      function fr(t, rv, rn, testoExtra) { F.push({ righe: [rv, rn], testo: t, c: { copiati: cop }, extra: testoExtra }); }
+      fr("L'array <code>v</code> è <b>pieno</b> (" + n + " caselle su " + n + ") e voglio aggiungere " + x + ". Un array non si può allungare: ne creo uno nuovo, <b>lungo il doppio</b>.",
+        { nome: "v", v: a.slice(), hl: {} }, { nome: "nuovo", v: nuovo.slice(), hl: {}, vuote: 0 }, "quanti = " + n);
+      for (var i = 0; i < n; i++) {
+        nuovo[i] = a[i]; cop++;
+        var h1 = {}; h1[i] = "conf"; var h2 = {}; h2[i] = "nuovo"; var p = {}; p[i] = "i";
+        fr("<code>nuovo[" + i + "] = v[" + i + "]</code>: copio " + a[i] + ".", { nome: "v", v: a.slice(), hl: h1, ptr: p }, { nome: "nuovo", v: nuovo.slice(), hl: h2, ptr: p, vuote: i + 1 }, "quanti = " + n);
+      }
+      fr("<code>v = nuovo;</code> Ora la variabile <code>v</code> indica l'array grande. Quello vecchio non serve più: Java lo butta via da solo.",
+        { nome: "(vecchio)", v: a.slice(), hl: {}, spento: true }, { nome: "v", v: nuovo.slice(), hl: {}, vuote: n }, "quanti = " + n);
+      nuovo[n] = x;
+      var h3 = {}; h3[n] = "nuovo";
+      fr("Adesso c'è posto: <code>v[quanti] = " + x + "; quanti++;</code>", { nome: "(vecchio)", v: a.slice(), hl: {}, spento: true }, { nome: "v", v: nuovo.slice(), hl: h3, vuote: n + 1 }, "quanti = " + (n + 1));
+      return F;
+    },
+    scambio: function (v) {
+      var a = v.slice(), F = [], t = "";
+      function fr(txt, hl, th) { F.push({ righe: [{ nome: "v", v: a.slice(), hl: hl || {}, ptr: { 0: "i", 1: "j" } }, { nome: "temp", v: [t], hl: th ? { 0: th } : {}, vuote: t === "" ? 0 : 1, noind: true }], testo: txt }); }
+      fr("Voglio scambiare <code>v[i]</code> e <code>v[j]</code>. Se scrivessi subito <code>v[i] = v[j]</code> perderei il valore di <code>v[i]</code>: prima lo metto da parte.");
+      t = a[0]; fr("<code>int temp = v[i];</code> Il " + t + " è al sicuro in <code>temp</code>.", { 0: "conf" }, "nuovo");
+      a[0] = a[1]; fr("<code>v[i] = v[j];</code> Ora in <code>v[i]</code> c'è " + a[0] + " (il " + t + " qui è stato sovrascritto, ma abbiamo la copia).", { 0: "scambio" });
+      a[1] = t; fr("<code>v[j] = temp;</code> Il " + t + " torna in <code>v[j]</code>. Scambio fatto!", { 1: "scambio" }, "conf");
+      return F;
+    }
+  };
+
+  function Animazione(el) {
+    var tipo = el.getAttribute("data-anima");
+    var barre = ["bubble", "selection", "insertion"].indexOf(tipo) >= 0;
+    var cerca = tipo === "lineare" || tipo === "binaria";
+    var n = +(el.getAttribute("data-n") || (barre ? 8 : cerca ? 12 : 6));
+    var valori = (el.getAttribute("data-valori") || "").split(",").filter(Boolean).map(Number);
+    var x = +(el.getAttribute("data-x") || 0);
+    var F = [], i = 0, timer = null;
+    var titolo = el.getAttribute("data-titolo") || "";
+    el.innerHTML =
+      '<div class="ani">' +
+      (titolo ? '<div class="ani-t">' + esc(titolo) + "</div>" : "") +
+      '<div class="ani-ctrl">' +
+      '<button class="btn icon" data-a="inizio" type="button" title="Dall\'inizio">⏮</button>' +
+      '<button class="btn icon" data-a="-1" type="button" title="Indietro">◀</button>' +
+      '<button class="btn pri" data-a="play" type="button">▶ Avvia</button>' +
+      '<button class="btn icon" data-a="1" type="button" title="Un passo avanti">▶|</button>' +
+      '<label class="ani-vel">Velocità <input type="range" min="1" max="5" value="3" aria-label="Velocità"></label>' +
+      (cerca ? '<label class="ani-cerca">Cerco <input type="number" inputmode="numeric" value="' + x + '" aria-label="Numero da cercare"></label>' : "") +
+      '<button class="btn" data-a="nuovi" type="button">🎲 Nuovi numeri</button>' +
+      "</div>" +
+      '<div class="ani-vista' + (barre ? " barre" : " celle") + '"></div>' +
+      '<div class="ani-info"><span class="ani-cont"></span><span class="ani-passo"></span></div>' +
+      '<div class="ani-testo" aria-live="polite"></div>' +
+      "</div>";
+    var vista = $(".ani-vista", el), testo = $(".ani-testo", el), cont = $(".ani-cont", el), passo = $(".ani-passo", el);
+    var bPlay = $('[data-a="play"]', el), vel = $(".ani-vel input", el), inCerca = $(".ani-cerca input", el);
+
+    function genera(nuovi) {
+      stop();
+      if (nuovi || !valori.length) {
+        if (barre) valori = casuali(n, 20, false);
+        else if (tipo === "binaria") valori = casuali(n, 60, true).sort(function (a, b) { return a - b; });
+        else if (tipo === "lineare") valori = casuali(n, 60, true);
+        else if (tipo === "scambio") valori = casuali(2, 9, true);
+        else valori = casuali(n, 9, false);
+        if (cerca) {
+          x = Math.random() < 0.75 ? valori[Math.floor(Math.random() * valori.length)] : casuali(1, 60)[0];
+          inCerca.value = x;
+        }
+      }
+      if (cerca) x = +inCerca.value;
+      if (tipo === "inserisci" || tipo === "rimuovi") {
+        var cap = valori.length, quanti = cap - 2;
+        var arr = valori.slice(0, quanti).concat([0, 0]);
+        if (tipo === "inserisci") arr = valori.slice(0, quanti - 1).concat([0, 0, 0]), quanti = quanti - 1;
+        var pos = +(el.getAttribute("data-pos") || 1);
+        if (nuovi) pos = Math.floor(Math.random() * (quanti - 1));
+        F = ALGO[tipo](arr, +(el.getAttribute("data-x") || 7), quanti, pos);
+      } else if (tipo === "cresci") F = ALGO.cresci(valori, +(el.getAttribute("data-x") || 9));
+      else F = ALGO[tipo](valori, x);
+      i = 0; disegna();
+    }
+    function disegna() {
+      var f = F[i], max = 1;
+      f.righe.forEach(function (r) { r.v.forEach(function (y) { if (+y > max) max = +y; }); });
+      vista.innerHTML = f.righe.map(function (r) {
+        var h = '<div class="ani-riga' + (r.spento ? " spento" : "") + '">' + (r.nome ? '<span class="ani-nome">' + esc(r.nome) + "</span>" : "") + '<div class="ani-el">';
+        r.v.forEach(function (y, k) {
+          var cls = (r.hl[k] || "") + (r.vuote !== undefined && k >= r.vuote ? " vuota" : "");
+          var pt = r.ptr && r.ptr[k] ? '<em>' + esc(r.ptr[k]) + "</em>" : "<em></em>";
+          if (barre) h += '<div class="ani-b ' + cls + '"><span class="ani-h" style="height:' + Math.max(6, 100 * y / max) + '%"><b>' + y + "</b></span><i>" + k + "</i>" + pt + "</div>";
+          else h += '<div class="ani-c ' + cls + '"><b>' + (y === "" ? "&nbsp;" : y) + "</b>" + (r.noind ? "" : "<i>" + k + "</i>") + pt + "</div>";
+        });
+        return h + "</div></div>";
+      }).join("");
+      testo.innerHTML = f.testo;
+      var c = f.c || {};
+      cont.innerHTML = Object.keys(c).map(function (k) { return k + ": <b>" + c[k] + "</b>"; }).join(" · ") + (f.extra ? (Object.keys(c).length ? " · " : "") + "<code>" + esc(f.extra) + "</code>" : "");
+      passo.textContent = "passo " + (i + 1) + " di " + F.length;
+    }
+    function vai(k) { i = Math.max(0, Math.min(F.length - 1, k)); disegna(); }
+    function stop() { if (timer) clearInterval(timer); timer = null; bPlay.textContent = "▶ Avvia"; }
+    function play() {
+      if (i >= F.length - 1) vai(0);
+      bPlay.textContent = "❚❚ Pausa";
+      var ms = [1600, 1100, 700, 380, 150][vel.value - 1];
+      timer = setInterval(function () { if (i >= F.length - 1) stop(); else vai(i + 1); }, ms);
+    }
+    $$(".ani-ctrl [data-a]", el).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var a = b.getAttribute("data-a");
+        if (a === "play") { if (timer) stop(); else play(); return; }
+        stop();
+        if (a === "inizio") vai(0);
+        else if (a === "nuovi") genera(true);
+        else vai(i + (+a));
+      });
+    });
+    vel.addEventListener("input", function () { if (timer) { stop(); play(); } });
+    if (inCerca) inCerca.addEventListener("change", function () { genera(false); });
+    genera(false);
+  }
+  $$("[data-anima]").forEach(function (el) { new Animazione(el); });
+
+  /* gara fra algoritmi: conta confronti e scambi sugli stessi numeri */
+  function conta(nome, v) {
+    var F = ALGO[nome](v), u = F[F.length - 1].c;
+    return { confronti: u.confronti, scambi: u.scambi !== undefined ? u.scambi : u.spostamenti };
+  }
+  $$("[data-gara]").forEach(function (el) {
+    el.innerHTML = '<div class="ani"><div class="ani-ctrl">' +
+      '<label class="ani-vel">Quanti numeri <select><option>8</option><option selected>20</option><option>50</option><option>100</option></select></label>' +
+      '<button class="btn pri" data-g="caso" type="button">🎲 In ordine casuale</button>' +
+      '<button class="btn" data-g="ord" type="button">Già ordinati</button>' +
+      '<button class="btn" data-g="inv" type="button">Al contrario</button></div>' +
+      '<div class="gara-out"></div></div>';
+    var sel = $("select", el), out = $(".gara-out", el);
+    function corri(modo) {
+      var n = +sel.value, v = casuali(n, 99, false);
+      if (modo === "ord") v.sort(function (a, b) { return a - b; });
+      if (modo === "inv") v.sort(function (a, b) { return b - a; });
+      var ris = [["Bubble sort (con scambiato)", conta("bubble", v)], ["Selection sort", conta("selection", v)], ["Insertion sort", conta("insertion", v)]];
+      var max = 1;
+      ris.forEach(function (r) { max = Math.max(max, r[1].confronti, r[1].scambi); });
+      out.innerHTML = '<p class="small muted">' + n + " numeri " + (modo === "ord" ? "già in ordine" : modo === "inv" ? "in ordine inverso" : "in ordine casuale") + ": " + esc(v.slice(0, 20).join(", ")) + (n > 20 ? ", …" : "") + "</p>" +
+        ris.map(function (r) {
+          return '<div class="gara-r"><b>' + r[0] + '</b><div class="gara-b"><span style="width:' + 100 * r[1].confronti / max + '%" class="gc"></span><small>confronti: ' + r[1].confronti + "</small></div>" +
+            '<div class="gara-b"><span style="width:' + 100 * r[1].scambi / max + '%" class="gs"></span><small>' + (r[0].indexOf("Insertion") === 0 ? "spostamenti" : "scambi") + ": " + r[1].scambi + "</small></div></div>";
+        }).join("");
+    }
+    $$("[data-g]", el).forEach(function (b) { b.addEventListener("click", function () { corri(b.getAttribute("data-g")); }); });
+    sel.addEventListener("change", function () { corri("caso"); });
+    corri("caso");
+  });
 
   /* ---------- esercizi ---------- */
   var esercizi = $$(".es");

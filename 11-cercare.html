@@ -1,0 +1,1166 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cercare · Ripasso di Java</title>
+<meta name="description" content="Ricerca lineare e ricerca binaria in un array ordinato, quanti confronti servono, togliere i duplicati e contare le ripetizioni in un array ordinato, Arrays.binarySearch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<script>try{var t=localStorage.getItem("ripasso-java:tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>/* Ripasso Java: una colonna da leggere, caratteri grandi, codice con i colori di VS Code (tema scuro). */
+:root {
+  --paper: #F4F5F7; --sheet: #FFFFFF; --ink: #17202A; --ink-2: #4A5866; --rule: #D9DEE4; --rule-strong: #AEB8C3;
+  --acc: #B8470E; --acc-ink: #9A3A0A; --on-acc: #FFFFFF; --acc-soft: #FBEADF;
+  --blue: #2457B8; --blue-soft: #E3ECFB;
+  --ok: #19774A; --ok-bg: #E2F3E9; --ko: #B3261E; --ko-bg: #FBE8E6; --warn: #8F5600; --warn-bg: #FFF3D9;
+  --plus: #6A3FB5; --plus-bg: #F0EAFB; --focus: #F2A900; --mark: #FFE58A;
+  --code-bg: #1E1E1E; --code-ink: #D4D4D4; --code-gutter: #6E7681; --code-cur: #3A3D1E; --code-prev: #262C36; --code-rule: #333;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "Source Serif 4", Georgia, serif;
+  --f-ui: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-code: "JetBrains Mono", Consolas, "Cascadia Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0F1318; --sheet: #171C23; --ink: #E4E8ED; --ink-2: #A4AFBB; --rule: #2A323C; --rule-strong: #404B57;
+    --acc: #F08A4B; --acc-ink: #F6A773; --on-acc: #24110A; --acc-soft: #3A2215;
+    --blue: #8EB2FF; --blue-soft: #18243A;
+    --ok: #5ACF8E; --ok-bg: #11301F; --ko: #FF8C82; --ko-bg: #3B1714; --warn: #F2C15E; --warn-bg: #30250B;
+    --plus: #C3A6FF; --plus-bg: #251B3A; --focus: #FFC940; --mark: #5B4A10;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0F1318; --sheet: #171C23; --ink: #E4E8ED; --ink-2: #A4AFBB; --rule: #2A323C; --rule-strong: #404B57;
+  --acc: #F08A4B; --acc-ink: #F6A773; --on-acc: #24110A; --acc-soft: #3A2215;
+  --blue: #8EB2FF; --blue-soft: #18243A;
+  --ok: #5ACF8E; --ok-bg: #11301F; --ko: #FF8C82; --ko-bg: #3B1714; --warn: #F2C15E; --warn-bg: #30250B;
+  --plus: #C3A6FF; --plus-bg: #251B3A; --focus: #FFC940; --mark: #5B4A10;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 80px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.6 var(--f-ui); }
+[hidden] { display: none !important; }
+a { color: var(--acc-ink); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
+h1 { font: 700 clamp(2rem, 5.5vw, 2.8rem)/1.05 var(--f-display); }
+h2 { font: 700 1.85rem/1.15 var(--f-display); color: var(--acc-ink); }
+h3 { font: 700 1.35rem/1.2 var(--f-display); }
+h4 { font: 600 1.1rem/1.3 var(--f-ui); }
+p, ul, ol, pre { margin: 0; }
+ul, ol { padding-left: 1.3em; display: grid; gap: 6px; }
+.wrap { max-width: 900px; margin: 0 auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+main.wrap { padding-block: 22px 60px; display: grid; gap: 26px; }
+.muted { color: var(--ink-2); } .small { font-size: .88rem; }
+code { font: 500 .88em/1.4 var(--f-code); background: var(--acc-soft); color: var(--ink); padding: .05em .35em; border-radius: 5px; }
+kbd { font: 600 .82em var(--f-code); border: 1px solid var(--rule-strong); border-bottom-width: 3px; border-radius: 6px; padding: 0 .4em; background: var(--sheet); }
+
+/* barra in alto */
+.top { position: sticky; top: 0; z-index: 30; background: var(--sheet); border-bottom: 1px solid var(--rule); }
+.top-in { display: flex; align-items: center; gap: 12px; padding-block: 8px; }
+.logo { font: 700 2rem/.9 var(--f-display); color: var(--acc); padding-right: 12px; border-right: 2px solid var(--ink); text-decoration: none; }
+.brand { display: grid; line-height: 1.1; min-width: 0; }
+.brand b { font: 700 1.15rem/1.1 var(--f-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand span { font-size: .8rem; color: var(--ink-2); }
+.top-in .sp { margin-left: auto; }
+.btn { font: 600 .95rem/1.2 var(--f-ui); border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--ink); border-radius: 9px; padding: 8px 13px; cursor: pointer; text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
+.btn:hover { border-color: var(--acc); }
+.btn.pri { background: var(--acc); color: var(--on-acc); border-color: var(--acc); }
+.btn.pri:hover { filter: brightness(1.07); }
+.btn.aiuto { border-color: var(--warn); color: var(--warn); }
+.btn.out { border-color: var(--blue); color: var(--blue); }
+.btn.icon { padding: 7px 10px; }
+
+/* testata della pagina */
+.hero { display: grid; gap: 12px; }
+.eyebrow { font: 600 .8rem/1.2 var(--f-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--acc-ink); }
+.lead { font: 400 1.18rem/1.6 var(--f-body); color: var(--ink-2); }
+.progress { display: flex; gap: 12px; align-items: center; font-size: .9rem; color: var(--ink-2); }
+.bar { flex: 1; height: 10px; background: var(--rule); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--ok); border-radius: 99px; transition: width .4s; }
+.toc { list-style: none; padding: 0; display: grid; gap: 2px; counter-reset: t; }
+.toc li { counter-increment: t; }
+.toc a { display: flex; gap: 10px; padding: 5px 6px; text-decoration: none; color: var(--ink); border-radius: 6px; }
+.toc a::before { content: counter(t); font: 700 1.15rem/1.3 var(--f-display); color: var(--acc); min-width: 1.3em; }
+.toc a:hover { background: var(--acc-soft); }
+
+/* blocchi di contenuto */
+.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 22px; display: grid; gap: 16px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.card > * { min-width: 0; }
+section.card > h2 { display: flex; gap: 12px; align-items: baseline; }
+h2 .num { font: 700 1.6rem/1 var(--f-display); background: var(--acc); color: var(--on-acc); border-radius: 9px; min-width: 2.3rem; text-align: center; padding: 4px 8px; }
+.testo { font: 400 1.08rem/1.65 var(--f-body); }
+.box { border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; border-left: 5px solid; }
+.box > b:first-child { font: 700 .8rem/1.2 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; }
+.box.idea { background: var(--blue-soft); border-color: var(--blue); } .box.idea > b:first-child { color: var(--blue); }
+.box.attenzione { background: var(--warn-bg); border-color: var(--warn); } .box.attenzione > b:first-child { color: var(--warn); }
+.box.ragiona { background: var(--acc-soft); border-color: var(--acc); } .box.ragiona > b:first-child { color: var(--acc-ink); }
+.box.ok { background: var(--ok-bg); border-color: var(--ok); } .box.ok > b:first-child { color: var(--ok); }
+.box.no { background: var(--ko-bg); border-color: var(--ko); } .box.no > b:first-child { color: var(--ko); }
+table.t { border-collapse: collapse; width: 100%; font-size: .98rem; }
+table.t th, table.t td { border-bottom: 1px solid var(--rule); padding: 7px 8px; text-align: left; vertical-align: top; }
+table.t th { font: 600 .82rem/1.2 var(--f-ui); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+.scroll { overflow-x: auto; }
+.affianca { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.affianca > div { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.tag-no, .tag-si { font: 700 .8rem/1 var(--f-ui); text-transform: uppercase; letter-spacing: .08em; }
+.tag-no { color: var(--ko); } .tag-si { color: var(--ok); }
+
+/* "In più" */
+details.inpiu { border: 1px dashed var(--plus); background: var(--plus-bg); border-radius: 12px; padding: 0 16px; }
+details.inpiu > summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--plus); list-style: none; display: flex; gap: 8px; align-items: center; }
+details.inpiu > summary::-webkit-details-marker { display: none; }
+details.inpiu > summary::before { content: "+"; font: 700 1rem/1 var(--f-ui); width: 1.4em; height: 1.4em; border-radius: 50%; background: var(--plus); color: var(--sheet); display: grid; place-items: center; flex: none; }
+details.inpiu[open] > summary::before { content: "−"; }
+details.inpiu > .dentro { display: grid; gap: 14px; padding-bottom: 16px; min-width: 0; }
+.inpiu-tag { font: 700 .72rem/1 var(--f-ui); text-transform: uppercase; letter-spacing: .1em; background: var(--plus); color: var(--sheet); border-radius: 4px; padding: 3px 6px; }
+
+/* codice */
+.code { background: var(--code-bg); color: var(--code-ink); border-radius: 10px; font: 400 .9rem/1.55 var(--f-code); overflow: hidden; min-width: 0; }
+.code-head { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; background: #252526; border-bottom: 1px solid var(--code-rule); font: 500 .82rem/1.2 var(--f-ui); color: #BBB; }
+.code-head .sp { margin-left: auto; }
+.code-head .btn { background: #333; color: #EEE; border-color: #555; padding: 5px 10px; font-size: .82rem; }
+.code-head .btn:hover { border-color: var(--acc); }
+.code pre { padding: 12px 0; overflow-x: auto; font: inherit; tab-size: 4; }
+.code .ln { display: block; padding: 0 16px 0 0; white-space: pre; min-height: 1.55em; position: relative; }
+.code .ln::before { content: attr(data-n); display: inline-block; width: 3.2em; padding-right: 1em; text-align: right; color: var(--code-gutter); user-select: none; }
+.code .ln.cur { background: var(--code-cur); }
+.code .ln.cur::before { content: "→"; color: #FFD866; font-weight: 700; }
+.code .ln.prev { background: var(--code-prev); }
+.code.snip pre { padding: 12px 16px; }
+.code.snip .ln::before { display: none; }
+.tabs { display: flex; gap: 2px; }
+.tabs button { font: 500 .82rem/1.2 var(--f-code); background: transparent; border: 0; color: #999; padding: 6px 10px; border-radius: 6px 6px 0 0; cursor: pointer; border-bottom: 2px solid transparent; }
+.tabs button[aria-selected="true"] { color: #FFF; border-bottom-color: var(--acc); }
+.tabs button.qui::after { content: " ●"; color: #FFD866; }
+/* colori come VS Code Dark+ */
+.k { color: #569CD6; } .kc { color: #C586C0; } .ty { color: #4EC9B0; } .s { color: #CE9178; } .n { color: #B5CEA8; }
+.c { color: #6A9955; font-style: italic; } .fn { color: #DCDCAA; } .v { color: #9CDCFE; } .an { color: #DCDCAA; } .p { color: #D4D4D4; }
+
+/* console (output) */
+.console { background: #0C0C0C; color: #E6E6E6; border-radius: 10px; font: 400 .9rem/1.5 var(--f-code); overflow: hidden; }
+.console-head { padding: 6px 14px; background: #1F1F1F; color: #AAA; font: 500 .8rem/1.2 var(--f-ui); display: flex; gap: 8px; border-bottom: 1px solid #333; }
+.console pre { padding: 12px 14px; white-space: pre-wrap; word-break: break-word; min-height: 3em; font: inherit; }
+.console .in { color: #7EE787; font-weight: 600; }
+.console .err { color: #FF7B72; }
+.console .cursore { display: inline-block; width: .55em; background: #E6E6E6; animation: lamp 1s steps(1) infinite; }
+.console .fine { color: #8B949E; font-style: italic; }
+@keyframes lamp { 50% { opacity: 0; } }
+.legenda-in { color: var(--ok); font-weight: 600; }
+
+/* esecuzione passo passo */
+.tr { display: grid; gap: 10px; min-width: 0; }
+.tr-ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tr-ctrl input[type=range] { flex: 1 1 160px; accent-color: var(--acc); }
+.tr-ctrl .contatore { font: 600 .9rem/1 var(--f-ui); color: var(--ink-2); min-width: 7.5em; text-align: right; }
+.tr-spiega { font-size: .92rem; color: var(--ink-2); }
+.tr-nota { background: var(--acc-soft); border-radius: 10px; padding: 10px 14px; font: 400 1rem/1.5 var(--f-body); display: grid; gap: 6px; min-height: 2.6em; }
+.tr-nota .ret { font: 600 .95rem/1.4 var(--f-ui); color: var(--ok); }
+.tr-nota:empty { display: none; }
+.tr-pan { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.pan { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; align-content: start; background: var(--sheet); min-width: 0; }
+.pan > h4 { font: 700 .78rem/1.2 var(--f-ui); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); }
+.frame { border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.frame.att { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
+.frame-t { font: 600 .85rem/1.2 var(--f-code); padding: 6px 10px; background: var(--paper); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.frame-t small { font: 500 .75rem/1.2 var(--f-ui); color: var(--ink-2); }
+.frame.att .frame-t { background: var(--acc-soft); }
+.vars { width: 100%; border-collapse: collapse; font: 400 .88rem/1.35 var(--f-code); }
+.vars td { padding: 4px 10px; border-top: 1px solid var(--rule); vertical-align: top; }
+.vars td.nome { font-weight: 600; white-space: nowrap; }
+.vars td.tipo { color: var(--ink-2); font-size: .8rem; white-space: nowrap; }
+.vars td.val { word-break: break-word; }
+.vars tr.cambiata td { background: var(--mark); transition: background .6s; }
+.vuoto { font-size: .85rem; color: var(--ink-2); font-style: italic; padding: 6px 10px; }
+.arr { display: inline-flex; flex-wrap: wrap; gap: 0; vertical-align: top; }
+.arr .cella { display: grid; text-align: center; border: 1px solid var(--rule-strong); margin-left: -1px; min-width: 2.2em; }
+.arr .cella b { font-weight: 500; padding: 2px 6px; }
+.arr .cella i { font: 400 .68rem/1.2 var(--f-ui); color: var(--ink-2); border-top: 1px solid var(--rule); font-style: normal; }
+.arr .cella.cambiata b { background: var(--mark); }
+.mat { display: grid; gap: 2px; }
+.ref { font: 600 .85rem/1.2 var(--f-ui); color: var(--blue); background: var(--blue-soft); border-radius: 5px; padding: 1px 6px; white-space: nowrap; }
+.obj { border: 2px solid var(--blue); border-radius: 8px; overflow: hidden; }
+.obj-t { font: 600 .85rem/1.2 var(--f-ui); padding: 5px 10px; background: var(--blue-soft); color: var(--blue); }
+.obj.evid { box-shadow: 0 0 0 3px var(--focus); }
+.str { color: var(--acc-ink); }
+.tr-avvia { justify-self: start; }
+
+/* esercizi */
+.es { border: 2px solid var(--rule-strong); border-radius: 14px; padding: 18px; display: grid; gap: 14px; background: var(--sheet); min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.es.fatto { border-color: var(--ok); }
+.es-h { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.es-h .eyebrow { color: var(--ink-2); }
+.stelle { color: #E0A100; letter-spacing: 2px; font-size: 1.05rem; }
+.stelle s { color: var(--rule-strong); text-decoration: none; }
+.es-h label { margin-left: auto; display: flex; gap: 6px; align-items: center; font: 600 .9rem var(--f-ui); cursor: pointer; color: var(--ok); }
+.es-h input { width: 20px; height: 20px; accent-color: var(--ok); }
+.consegna { font: 400 1.08rem/1.6 var(--f-body); display: grid; gap: 10px; border-left: 4px solid var(--acc); padding-left: 14px; }
+.es-az { display: flex; flex-wrap: wrap; gap: 8px; }
+.aiuto-b { background: var(--warn-bg); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; }
+.aiuto-b > b:first-child { font: 700 .8rem/1.2 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--warn); }
+.sol { display: grid; gap: 12px; border-top: 2px dashed var(--rule-strong); padding-top: 14px; min-width: 0; }
+.sol > h4 { color: var(--ok); }
+
+/* navigazione fra le pagine */
+.pagnav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pagnav a { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--rule); background: var(--sheet); border-radius: 12px; text-decoration: none; color: var(--ink); }
+.pagnav a:hover { border-color: var(--acc); }
+.pagnav a small { color: var(--ink-2); font-size: .8rem; }
+.pagnav a b { font: 700 1.15rem/1.2 var(--f-display); color: var(--acc-ink); }
+.pagnav a.dopo { text-align: right; grid-column: 2; }
+
+/* indice */
+.capitoli { display: grid; gap: 12px; }
+a.cap { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; padding: 16px 18px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; color: var(--ink); text-decoration: none; align-items: center; }
+a.cap:hover { border-color: var(--acc); }
+a.cap .cn { grid-row: span 3; font: 700 2.4rem/1 var(--f-display); color: var(--acc); min-width: 1.4em; text-align: center; }
+a.cap b { font: 700 1.4rem/1.1 var(--f-display); }
+a.cap p { color: var(--ink-2); font-size: .97rem; }
+a.cap .progress { font-size: .8rem; }
+
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .card { padding: 16px; }
+  .es { padding: 14px; }
+  .brand span { display: none; }
+  .code { font-size: .82rem; }
+}
+@media print {
+  .top, .pagnav, .es-az, .tr-ctrl, .btn { display: none !important; }
+  body { background: #fff; }
+}
+
+/* intestazione del codice che va a capo sui telefoni; codice dell'esecuzione con altezza massima */
+.code-head { flex-wrap: wrap; row-gap: 4px; }
+.tabs { flex-wrap: wrap; }
+.tabs button { white-space: nowrap; }
+.esecuzione .code pre { max-height: min(62vh, 640px); overflow: auto; }
+.btn.tema { font-size: .85rem; white-space: nowrap; }
+.top-in .btn { white-space: nowrap; }
+@media (max-width: 560px) {
+  .code-head { padding-left: 8px; }
+  .tabs button { padding: 6px 7px; }
+  .tr-ctrl .btn.icon { padding: 7px 8px; }
+  .tr-ctrl .contatore { min-width: 0; }
+  .esecuzione .code pre { max-height: 48vh; }
+}
+
+/* ---- revisione: pagina più larga, codice che va a capo, niente legature ---- */
+.wrap { max-width: 1280px; }
+.lead, .testo, section.card > p, section.card > ul, section.card > ol, .hero > p { max-width: 105ch; }
+code, kbd, .code, .console, .vars, .frame-t, .tabs button {
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0, "dlig" 0;
+}
+.code pre { overflow-x: hidden; }
+.code .ln { white-space: pre-wrap; overflow-wrap: break-word; padding-left: calc(4.2em + 2ch); text-indent: calc(-4.2em - 2ch); }
+.code .ln::before { text-indent: 0; }
+.code.snip pre { padding: 12px 16px 12px 0; }
+.code.snip .ln { padding-left: calc(16px + 2ch); text-indent: -2ch; }
+.affianca { grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); }
+
+/* esecuzione passo passo: affiancata solo se il suo riquadro è largo abbastanza */
+.esecuzione { container-type: inline-size; }
+@container (min-width: 960px) {
+  .tr:has(> .tr-vivo:not([hidden])) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; column-gap: 16px; }
+  .tr:has(> .tr-vivo:not([hidden])) > .code { position: sticky; top: 64px; }
+  .tr:has(> .tr-vivo:not([hidden])) > .code pre { max-height: calc(100vh - 150px); }
+  .tr-vivo .tr-pan { grid-template-columns: minmax(0, 1fr); }
+}
+.tr-vivo { display: grid; gap: 10px; min-width: 0; }
+  .tr-vivo .tr-pan { grid-template-columns: minmax(0, 1fr); }
+}
+.tr-vivo { display: grid; gap: 10px; min-width: 0; }
+/* a capo con rientro: la continuazione parte dal rientro della riga + 4 caratteri */
+.code .ln { padding-left: calc(4.2em + var(--ind, 0ch) + 4ch); text-indent: calc(-4.2em - var(--ind, 0ch) - 4ch); }
+.code.snip .ln { padding-left: calc(16px + var(--ind, 0ch) + 4ch); text-indent: calc(-1 * (var(--ind, 0ch) + 4ch)); }
+.affianca .code { font-size: .85rem; }
+/* rientro della continuazione mai oltre il 40% della larghezza (righe molto rientrate nei riquadri stretti) */
+.code .ln { padding-left: calc(4.2em + min(var(--ind, 0ch) + 4ch, 40%)); text-indent: calc(-4.2em - min(var(--ind, 0ch) + 4ch, 40%)); }
+.code.snip .ln { padding-left: calc(16px + min(var(--ind, 0ch) + 4ch, 40%)); text-indent: calc(-1 * min(var(--ind, 0ch) + 4ch, 40%)); }
+@media (max-width: 560px) {
+  details.inpiu { padding: 0 10px; }
+  .es { padding: 12px 10px; }
+  .card { padding: 16px 12px; }
+  .es .code .ln::before, .inpiu .code .ln::before { width: 2.4em; padding-right: .6em; }
+  .es .code .ln, .inpiu .code .ln { padding-left: calc(3em + min(var(--ind, 0ch) + 4ch, 40%)); text-indent: calc(-3em - min(var(--ind, 0ch) + 4ch, 40%)); }
+}
+
+/* ---- ArrayList nel riquadro Variabili ---- */
+.arr.lista .cella { border-style: solid; border-color: var(--ok); }
+.arr.lista .cella:first-child { border-radius: 8px 0 0 8px; }
+.arr.lista .size { align-self: center; margin-left: 8px; font: 600 .72rem/1.2 var(--f-ui); color: var(--ok); white-space: nowrap; }
+.lista-vuota { font: 500 .8rem/1.2 var(--f-ui); color: var(--ink-2); font-style: italic; }
+.arr .cella .ref { padding: 0 4px; }
+
+/* ---- animazioni: ordinamento, ricerca, array che crescono ---- */
+.ani { border: 1px solid var(--rule); border-radius: 12px; padding: 14px; display: grid; gap: 12px; background: var(--sheet); min-width: 0; }
+.ani-t { font: 700 1.15rem/1.2 var(--f-display); color: var(--acc-ink); }
+.ani-ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ani-ctrl label { display: inline-flex; gap: 6px; align-items: center; font: 600 .88rem/1.2 var(--f-ui); color: var(--ink-2); }
+.ani-ctrl input[type=range] { width: 90px; accent-color: var(--acc); }
+.ani-ctrl input[type=number], .ani-ctrl select { width: 5.2em; font: 600 1rem/1.2 var(--f-code); padding: 6px 8px; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); color: var(--ink); }
+.ani-ctrl select { width: auto; font-family: var(--f-ui); }
+.ani-vista { display: grid; gap: 14px; min-width: 0; overflow-x: auto; padding-bottom: 2px; }
+.ani-riga { display: flex; gap: 10px; align-items: flex-end; min-width: 0; }
+.ani-riga.spento { opacity: .4; }
+.ani-nome { font: 600 .9rem/1.2 var(--f-code); color: var(--ink-2); min-width: 5.5em; text-align: right; align-self: center; }
+.ani-el { display: flex; gap: 4px; flex: 1; min-width: 0; }
+.barre .ani-el { height: 230px; align-items: stretch; padding-top: 1.5em; }
+.ani-b { flex: 1 1 0; min-width: 22px; display: grid; grid-template-rows: 1fr auto auto; text-align: center; }
+.ani-b .ani-h { align-self: end; display: flex; align-items: flex-start; justify-content: center; background: var(--rule-strong); border-radius: 6px 6px 2px 2px; transition: height .25s, background .2s; min-height: 6px; }
+.ani-b .ani-h b { font: 600 .8rem/1.6 var(--f-code); color: var(--ink); transform: translateY(-1.5em); }
+.ani-b i, .ani-c i { font: 400 .7rem/1.4 var(--f-ui); color: var(--ink-2); font-style: normal; }
+.ani-b em, .ani-c em { font: 700 .72rem/1.3 var(--f-code); color: var(--acc-ink); font-style: normal; min-height: 1.3em; white-space: nowrap; }
+.ani-c { display: grid; text-align: center; flex: 0 1 3em; min-width: 2.4em; }
+.ani-c b { font: 600 1.05rem/1 var(--f-code); padding: 12px 6px; border: 2px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); transition: background .2s, border-color .2s; }
+.ani-c.vuota b { border-style: dashed; color: var(--ink-2); background: transparent; opacity: .55; }
+.ani-b.conf .ani-h, .ani-c.conf b { background: var(--blue-soft); border-color: var(--blue); box-shadow: inset 0 0 0 2px var(--blue); }
+.ani-b.scambio .ani-h, .ani-c.scambio b { background: var(--acc); border-color: var(--acc); color: var(--on-acc); }
+.ani-b.scambio .ani-h b { color: var(--ink); }
+.ani-b.ok .ani-h, .ani-c.ok b { background: var(--ok); border-color: var(--ok); }
+.ani-c.ok b { color: #fff; }
+.ani-b.min .ani-h, .ani-c.min b { background: var(--plus); border-color: var(--plus); }
+.ani-b.chiave .ani-h, .ani-c.chiave b { background: var(--focus); border-color: var(--focus); }
+.ani-b.nuovo .ani-h, .ani-c.nuovo b { background: var(--mark); border-color: var(--warn); color: var(--ink); }
+.ani-c.fuori b { opacity: .3; }
+.ani-c.trovato b { background: var(--ok); border-color: var(--ok); color: #fff; box-shadow: 0 0 0 3px var(--focus); }
+.ani-info { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; font: 500 .9rem/1.3 var(--f-ui); color: var(--ink-2); }
+.ani-info b { color: var(--ink); }
+.ani-testo { background: var(--acc-soft); border-radius: 10px; padding: 10px 14px; font: 400 1rem/1.5 var(--f-body); min-height: 3.2em; }
+.legenda-an { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 500 .85rem/1.3 var(--f-ui); color: var(--ink-2); }
+.legenda-an span::before { content: ""; display: inline-block; width: .9em; height: .9em; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+.gara-out { display: grid; gap: 12px; }
+.gara-r { display: grid; gap: 4px; }
+.gara-r > b { font: 700 1.05rem/1.2 var(--f-display); }
+.gara-b { display: flex; align-items: center; gap: 8px; }
+.gara-b span { display: block; height: 14px; border-radius: 4px; min-width: 2px; transition: width .4s; }
+.gara-b .gc { background: var(--blue); } .gara-b .gs { background: var(--acc); }
+.gara-b small { font: 500 .82rem/1 var(--f-ui); color: var(--ink-2); white-space: nowrap; }
+@media (max-width: 560px) {
+  .barre .ani-el { height: 170px; gap: 2px; }
+  .ani-b { min-width: 16px; }
+  .ani-b .ani-h b { font-size: .68rem; }
+  .ani-c { min-width: 1.75em; }
+  .ani-c b { padding: 9px 3px; font-size: .92rem; }
+  .ani-nome { min-width: 0; font-size: .78rem; }
+  .ani-riga { gap: 6px; }
+  .ani { padding: 10px; }
+}
+@media print { .ani-ctrl { display: none !important; } }
+@media (max-width: 560px) {
+  .vars td { padding: 4px 6px; }
+  .vars td.tipo { white-space: normal; overflow-wrap: anywhere; max-width: 6.5em; min-width: 4.8em; }
+  .arr .cella .ref { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+<a class="logo" href="index.html" title="Indice">J</a>
+<div class="brand"><b>Cercare</b><span>Ripasso di Java</span></div>
+<a class="btn sp" href="index.html">Indice</a>
+<button class="btn tema" type="button" data-tema title="Tema chiaro/scuro">☾ Tema</button>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <span class="eyebrow">Capitolo 11 · circa 35 minuti</span>
+  <h1>Cercare</h1>
+  <p class="lead">Per sapere se un numero è in un array, finora abbiamo guardato gli elementi uno alla volta. Funziona sempre, ma con tanti dati è lento. Se l'array è <b>ordinato</b> si può fare molto meglio, come quando cerchi una parola nel dizionario: non leggi tutte le pagine, apri a metà.</p>
+  <div class="progress"><div class="bar"><i></i></div><span></span></div>
+  <ol class="toc">
+    <li><a href="#lineare">La ricerca lineare</a></li>
+    <li><a href="#binaria">La ricerca binaria</a></li>
+    <li><a href="#quanti">Quanto è più veloce?</a></li>
+    <li><a href="#doppioni">Doppioni e ripetizioni</a></li>
+    <li><a href="#esercizi11">Esercizi</a></li>
+  </ol>
+</section>
+<section class="card" id="lineare">
+  <h2><span class="num">1</span>La ricerca lineare</h2>
+<p class="testo">È quella che conosci: si guardano gli elementi dal primo all'ultimo, finché si trova quello cercato o finisce l'array. Si usa una variabile <code>posizione</code> che vale <b>-1</b> finché non si trova niente (-1 non è mai un indice valido, come nel capitolo 6).</p><div data-anima="lineare" data-titolo="Ricerca lineare" data-valori="42,7,19,3,25,11,30,8,16,50,2,37" data-x="25"></div><div class="esecuzione" data-esecuzione="e11-lineare" data-note="[{&quot;riga&quot;: 11, &quot;file&quot;: null, &quot;testo&quot;: &quot;-1 vuol dire \&quot;non l&#x27;ho ancora trovato\&quot;.&quot;}, {&quot;riga&quot;: 13, &quot;file&quot;: null, &quot;testo&quot;: &quot;Il ciclo continua solo finché non ho trovato niente: appena trovo, mi fermo.&quot;}, {&quot;riga&quot;: 16, &quot;file&quot;: null, &quot;testo&quot;: &quot;Trovato: mi segno dove.&quot;}, {&quot;riga&quot;: 20, &quot;file&quot;: null, &quot;testo&quot;: &quot;Dopo il ciclo, -1 vuol dire che il numero non c&#x27;era.&quot;}]"></div><p class="testo">Non serve che l'array sia ordinato. Però nel caso peggiore (il numero è l'ultimo, o non c'è) bisogna guardare <b>tutti</b> gli elementi: con un milione di numeri, un milione di confronti.</p>
+</section>
+<section class="card" id="binaria">
+  <h2><span class="num">2</span>La ricerca binaria</h2>
+<p class="testo">Hai mai giocato a "indovina il numero da 1 a 100"? La strategia migliore è dire 50: se ti rispondono "più grande" hai scartato in un colpo tutti i numeri da 1 a 50. Poi dici 75, e così via. La ricerca binaria fa la stessa cosa con un array <b>ordinato</b>:</p><ol>
+    <li>Si cerca tra due indici, <code>sx</code> (sinistra) e <code>dx</code> (destra): all'inizio sono il primo e l'ultimo.</li>
+    <li>Si guarda l'elemento in mezzo, <code>medio = (sx + dx) / 2</code>.</li>
+    <li>Se è quello cercato, finito. Se è più <b>piccolo</b>, il numero può essere solo a destra: <code>sx = medio + 1</code>. Se è più <b>grande</b>, solo a sinistra: <code>dx = medio - 1</code>.</li>
+    <li>Si ripete finché <code>sx &lt;= dx</code>. Se <code>sx</code> supera <code>dx</code> la zona è vuota: il numero non c'è.</li>
+  </ol><p class="testo">Cambia il numero da cercare e premi <b>▶ Avvia</b>: le caselle che diventano chiare sono quelle scartate.</p><div data-anima="binaria" data-titolo="Ricerca binaria" data-valori="3,8,12,17,21,26,30,35,41,47,53,58,64,70,77" data-x="35"></div><div class="esecuzione" data-esecuzione="e11-binaria" data-note="[{&quot;riga&quot;: 6, &quot;file&quot;: null, &quot;testo&quot;: &quot;La ricerca binaria funziona &lt;b&gt;solo&lt;/b&gt; se l&#x27;array è ordinato.&quot;}, {&quot;riga&quot;: 11, &quot;file&quot;: null, &quot;testo&quot;: &quot;All&#x27;inizio si cerca in tutto l&#x27;array: da 0...&quot;}, {&quot;riga&quot;: 12, &quot;file&quot;: null, &quot;testo&quot;: &quot;...all&#x27;ultimo indice.&quot;}, {&quot;riga&quot;: 16, &quot;file&quot;: null, &quot;testo&quot;: &quot;La divisione tra int tronca: (0 + 9) / 2 = 4.&quot;}, {&quot;riga&quot;: 22, &quot;file&quot;: null, &quot;testo&quot;: &quot;L&#x27;elemento in mezzo è più piccolo: tutto quello che sta a sinistra (lui compreso) è da scartare.&quot;}, {&quot;riga&quot;: 24, &quot;file&quot;: null, &quot;testo&quot;: &quot;L&#x27;elemento in mezzo è più grande: scarto lui e tutto quello che sta a destra.&quot;}, {&quot;riga&quot;: 33, &quot;file&quot;: null, &quot;testo&quot;: &quot;Solo 3 confronti per trovare il 26 tra 10 numeri.&quot;}]"></div><div class="box no"><b>Solo con un array ordinato</b>
+<p>Su un array non ordinato la ricerca binaria <b>non dà errori</b>: risponde e basta, spesso sbagliando (dice "non c'è" anche quando c'è). Se i dati non sono ordinati, prima si ordinano (capitolo 10) oppure si usa la ricerca lineare.</p>
+</div><div class="box attenzione"><b>medio + 1 e medio - 1</b>
+<p>Se scrivi <code>sx = medio</code> invece di <code>sx = medio + 1</code>, quando <code>sx</code> e <code>dx</code> sono vicini <code>medio</code> non cambia più e il ciclo non finisce mai. L'elemento in <code>medio</code> l'hai già controllato: va escluso.</p>
+</div><details class="inpiu"><summary><span class="inpiu-tag">In più</span> Arrays.binarySearch e Collections.binarySearch</summary><div class="dentro">
+<pre class="java">
+int pos = Arrays.binarySearch(v, 35);           // array ordinato
+int pos2 = Collections.binarySearch(lista, 35); // ArrayList ordinato
+</pre><p class="testo">Restituiscono la posizione se il numero c'è. Se non c'è restituiscono un numero <b>negativo</b> (non sempre -1!): il controllo giusto è <code>if (pos &lt; 0)</code>.</p>
+</div></details>
+</section>
+<section class="card" id="quanti">
+  <h2><span class="num">3</span>Quanto è più veloce?</h2>
+<p class="testo">Ad ogni confronto la ricerca binaria <b>dimezza</b> la zona in cui cercare. Quindi il numero di confronti cresce pochissimo:</p><div class="scroll"><table class="t" style="max-width:760px">
+<tr><th>elementi</th><th>ricerca lineare (caso peggiore)</th><th>ricerca binaria (caso peggiore)</th></tr>
+<tr><td>10</td><td>10</td><td>4</td></tr>
+<tr><td>100</td><td>100</td><td>7</td></tr>
+<tr><td>1 000</td><td>1 000</td><td>10</td></tr>
+<tr><td>1 000 000</td><td>1 000 000</td><td>20</td></tr>
+<tr><td>tutti gli abitanti della Terra (8 miliardi)</td><td>8 miliardi</td><td>33</td></tr>
+</table></div><div class="box ragiona"><b>Allora conviene sempre?</b>
+<p>Dipende. Ordinare costa (capitolo 10): se devi cercare <b>una volta sola</b> in un array disordinato, la ricerca lineare è più veloce che ordinare e poi cercare. Se invece devi cercare tante volte negli stessi dati (un catalogo, una rubrica), conviene ordinarli una volta e poi usare sempre la ricerca binaria.</p>
+</div>
+</section>
+<section class="card" id="doppioni">
+  <h2><span class="num">4</span>Doppioni e ripetizioni</h2>
+<p class="testo">In un array <b>ordinato</b> i valori uguali sono tutti vicini. Questo rende facili due problemi classici: togliere i doppioni e contare quante volte compare ogni valore. Basta confrontare ogni elemento con quello <b>prima</b>.</p><div class="esecuzione" data-esecuzione="e11-duplicati" data-note="[{&quot;riga&quot;: 10, &quot;file&quot;: null, &quot;testo&quot;: &quot;Lo tengo se è il primo oppure se è diverso da quello prima. Con &lt;code&gt;i == 0&lt;/code&gt; non si guarda &lt;code&gt;v[-1]&lt;/code&gt;: l&#x27;&lt;code&gt;||&lt;/code&gt; si ferma appena trova un true.&quot;}, {&quot;riga&quot;: 11, &quot;file&quot;: null, &quot;testo&quot;: &quot;Aggiungo in fondo con il contatore &lt;code&gt;quanti&lt;/code&gt;, come nel capitolo 8.&quot;}, {&quot;riga&quot;: 25, &quot;file&quot;: null, &quot;testo&quot;: &quot;Con un ArrayList: lo aggiungo solo se non c&#x27;è già. Funziona anche con un array disordinato.&quot;}]"></div><div class="box idea"><b>Due modi</b>
+<p>Il primo modo (array ordinato, confronto con il precedente) guarda ogni elemento una volta sola. Il secondo (<code>contains</code>) è più semplice da scrivere, ma per ogni elemento <code>contains</code> fa una ricerca lineare dentro la lista: con tanti dati è più lento.</p>
+</div>
+</section>
+<section class="card" id="esercizi11">
+  <h2><span class="num">5</span>Esercizi</h2>
+<section class="es" id="r-catalogo"><div class="es-h"><span class="stelle" title="Difficoltà 2 su 3">★★<s>★</s></span><h3>Cerca nel catalogo</h3><label><input type="checkbox"> Fatto</label></div><div class="consegna"><p>Nel <code>main</code> ci sono tre array paralleli, con i codici già in ordine crescente:</p><pre class="java">
+int[] codici = {1001, 1015, 1022, 1040, 1052, 1068, 1075, 1090};
+String[] nomi = {"Penna", "Matita", "Gomma", "Righello", "Quaderno", "Zaino", "Astuccio", "Colla"};
+double[] prezzi = {1.5, 0.8, 0.6, 1.2, 2.5, 35.0, 9.9, 1.8};
+</pre><p>Crea la classe <code>Catalogo</code> che riceve l'array dei codici nel costruttore e ha il metodo <code>int cerca(int codice)</code>, che usa la <b>ricerca binaria</b> e restituisce la posizione oppure -1. Il <code>main</code> chiede un codice e stampa nome e prezzo, oppure un messaggio. Per controllare, la classe conta i confronti in un attributo <code>confronti</code>.</p></div><div class="es-az"><button class="btn out b-out" type="button">Mostra output atteso</button><button class="btn aiuto b-aiuto" type="button">Aiuto</button></div><div class="es-output" hidden><div class="console" data-output="s11-catalogo"><div class="console-head">Output atteso · <span style="color:#7EE787">in verde</span>: quello che scrivi tu da tastiera</div><pre></pre></div></div><div class="aiuto-b" hidden><b>Aiuto 1</b><p>Il metodo è il codice della sezione 2 spostato nella classe, con <code>codici</code> al posto di <code>v</code> e <code>codice</code> al posto di <code>x</code>.</p></div><div class="aiuto-b" hidden><b>Aiuto 2</b><p>Dentro un metodo si può fare <code>return medio;</code> appena trovi il codice: il metodo finisce lì. Dopo il <code>while</code> metti <code>return -1;</code>.</p></div><div class="aiuto-b" hidden><b>Aiuto 3</b><p>Nel main: <code>int pos = catalogo.cerca(codice);</code> e poi <code>nomi[pos]</code> e <code>prezzi[pos]</code>, solo se <code>pos != -1</code>.</p></div><div class="sol" hidden><h4>Soluzione</h4><p class="small muted">Copiala in VS Code solo dopo averci provato: premi <b>Copia</b>, incolla in un file con lo stesso nome della classe e premi Run. Con <b>Esegui passo passo</b> vedi cosa fa il computer riga per riga.</p><div class="esecuzione" data-esecuzione="s11-catalogo" data-note="[]"></div></div></section><section class="es" id="r-conta"><div class="es-h"><span class="stelle" title="Difficoltà 2 su 3">★★<s>★</s></span><h3>Quante volte?</h3><label><input type="checkbox"> Fatto</label></div><div class="consegna"><p>Parti da <code>int[] voti = {4, 5, 5, 6, 6, 6, 8, 8};</code> (già ordinato). Stampa ogni voto diverso con quante volte compare: "4: 1 volta", "5: 2 volte"...</p></div><div class="es-az"><button class="btn out b-out" type="button">Mostra output atteso</button><button class="btn aiuto b-aiuto" type="button">Aiuto</button></div><div class="es-output" hidden><div class="console" data-output="s11-conta"><div class="console-head">Output atteso</div><pre></pre></div></div><div class="aiuto-b" hidden><b>Aiuto 1</b><p>Usa un contatore <code>conta</code> che parte da 1. Scorri da <code>i = 1</code>: se <code>voti[i] == voti[i - 1]</code> il gruppo continua e fai <code>conta++</code>.</p></div><div class="aiuto-b" hidden><b>Aiuto 2</b><p>Quando il voto cambia, il gruppo di <code>voti[i - 1]</code> è finito: stampalo con <code>conta</code> e rimetti <code>conta = 1</code>.</p></div><div class="aiuto-b" hidden><b>Aiuto 3</b><p>Attenzione all'ultimo gruppo: dopo l'8 l'array finisce e nessun voto "diverso" lo fa stampare. O lo stampi dopo il ciclo, oppure fai arrivare il ciclo a <code>i &lt;= voti.length</code> e consideri "finito il gruppo" anche quando <code>i == voti.length</code>.</p></div><div class="sol" hidden><h4>Soluzione</h4><p class="small muted">Copiala in VS Code solo dopo averci provato: premi <b>Copia</b>, incolla in un file con lo stesso nome della classe e premi Run. Con <b>Esegui passo passo</b> vedi cosa fa il computer riga per riga.</p><div class="esecuzione" data-esecuzione="s11-conta" data-note="[]"></div></div></section><section class="es" id="r-indovina"><div class="es-h"><span class="stelle" title="Difficoltà 3 su 3">★★★<s></s></span><h3>Il computer indovina il tuo numero</h3><label><input type="checkbox"> Fatto</label></div><div class="consegna"><p>Pensa a un numero da 1 a 100: il programma lo deve indovinare con la ricerca binaria. Ad ogni tentativo stampa "È 50?" e tu rispondi <code>+</code> (il mio numero è più grande), <code>-</code> (più piccolo) o <code>=</code> (indovinato). Alla fine stampa in quanti tentativi ce l'ha fatta. Se la risposta non è valida avvisa (e il tentativo non conta). Se <code>sx</code> supera <code>dx</code> hai barato!</p></div><div class="es-az"><button class="btn out b-out" type="button">Mostra output atteso</button><button class="btn aiuto b-aiuto" type="button">Aiuto</button></div><div class="es-output" hidden><div class="console" data-output="s11-indovina"><div class="console-head">Output atteso · <span style="color:#7EE787">in verde</span>: quello che scrivi tu da tastiera</div><pre></pre></div></div><div class="aiuto-b" hidden><b>Aiuto 1</b><p>Non c'è nessun array: <code>sx = 1</code> e <code>dx = 100</code> sono direttamente i numeri possibili, e <code>medio</code> è il tentativo.</p></div><div class="aiuto-b" hidden><b>Aiuto 2</b><p>La risposta si legge con <code>nextLine()</code> e si confronta con <code>equals</code>: <code>risposta.equals("+")</code> vuol dire che il numero è più grande, quindi <code>sx = medio + 1</code>.</p></div><div class="aiuto-b" hidden><b>Aiuto 3</b><p>Il ciclo: <code>while (!indovinato &amp;&amp; sx &lt;= dx)</code>. Dopo il ciclo, se <code>!indovinato</code>, l'utente ha dato risposte impossibili.</p></div><div class="aiuto-b" hidden><b>Aiuto 4</b><p>Ci vogliono al massimo 7 tentativi: 100 → 50 → 25 → 13 → 7 → 4 → 2 → 1.</p></div><div class="sol" hidden><h4>Soluzione</h4><p class="small muted">Copiala in VS Code solo dopo averci provato: premi <b>Copia</b>, incolla in un file con lo stesso nome della classe e premi Run. Con <b>Esegui passo passo</b> vedi cosa fa il computer riga per riga.</p><div class="esecuzione" data-esecuzione="s11-indovina" data-note="[]"></div></div></section>
+</section>
+
+<nav class="pagnav"><a href="10-ordinare.html"><small>← Indietro</small><b>Ordinare</b></a><a class="dopo" href="12-progetto-finale.html"><small>Avanti →</small><b>Progetto finale con ArrayList</b></a></nav>
+</main>
+<script type="application/octet-stream" id="dati-esecuzioni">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</script>
+<script>(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var CHIAVE = "ripasso-java:";
+  function salva(k, v) { try { localStorage.setItem(CHIAVE + k, v); } catch (e) {} }
+  function leggi(k) { try { return localStorage.getItem(CHIAVE + k); } catch (e) { return null; } }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  /* ---------- tema ---------- */
+  var tema = leggi("tema");
+  if (tema) document.documentElement.setAttribute("data-theme", tema);
+  $$("[data-tema]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var scuro = document.documentElement.getAttribute("data-theme") === "dark" ||
+        (!document.documentElement.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+      var t = scuro ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+      salva("tema", t);
+    });
+  });
+
+  /* ---------- evidenziazione Java ---------- */
+  var KW = {}, CTRL = {};
+  "abstract boolean byte char class double extends final float implements import instanceof int interface long new package private protected public short static super this throws void var enum null true false".split(" ").forEach(function (w) { KW[w] = 1; });
+  "if else for while do return break continue try catch finally throw switch case default".split(" ").forEach(function (w) { CTRL[w] = 1; });
+  var RE = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\\n])*")|('(?:\\.|[^'\\\n])*')|(\b\d+(?:\.\d+)?[dDfFlL]?\b)|(@\w+)|([A-Za-z_$][\w$]*)|(\n)|([ \t]+)|([^\s\w])/g;
+  function evidenzia(src) {
+    var righe = [""], m;
+    RE.lastIndex = 0;
+    function metti(cls, testo) {
+      var pezzi = testo.split("\n");
+      pezzi.forEach(function (p, i) {
+        if (i > 0) righe.push("");
+        if (p) righe[righe.length - 1] += cls ? '<span class="' + cls + '">' + esc(p) + "</span>" : esc(p);
+      });
+    }
+    while ((m = RE.exec(src))) {
+      if (m[1]) metti("c", m[1]);
+      else if (m[2] || m[3]) metti("s", m[2] || m[3]);
+      else if (m[4]) metti("n", m[4]);
+      else if (m[5]) metti("an", m[5]);
+      else if (m[6]) {
+        var w = m[6], dopo = src.slice(RE.lastIndex).match(/^\s*(\S)/), cls = "v";
+        if (CTRL[w]) cls = "kc";
+        else if (KW[w]) cls = "k";
+        else if (dopo && dopo[1] === "(") cls = "fn";
+        else if (/^[A-Z]/.test(w)) cls = /^[A-Z0-9_]+$/.test(w) && w.length > 1 ? "v" : "ty";
+        metti(cls, w);
+      } else if (m[7]) righe.push("");
+      else metti(m[9] ? "p" : "", m[8] || m[9]);
+    }
+    if (righe.length > 1 && righe[righe.length - 1] === "") righe.pop();
+    return righe;
+  }
+  function righeHtml(src) {
+    var grezze = src.split("\n");
+    return evidenzia(src).map(function (r, i) {
+      var ind = ((grezze[i] || "").match(/^[ \t]*/)[0].replace(/\t/g, "    ")).length;
+      return '<span class="ln" style="--ind:' + ind + 'ch" data-n="' + (i + 1) + '">' + (r || " ") + "</span>";
+    }).join("");
+  }
+
+  function copia(testo, btn) {
+    function fatto() { var t = btn.textContent; btn.textContent = "Copiato ✓"; setTimeout(function () { btn.textContent = t; }, 1500); }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(testo).then(fatto, vecchio);
+    else vecchio();
+    function vecchio() {
+      var ta = document.createElement("textarea");
+      ta.value = testo; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); fatto(); } catch (e) {}
+      ta.remove();
+    }
+  }
+
+  /* frammenti di codice statici */
+  $$("pre.java").forEach(function (pre) {
+    var src = pre.textContent.replace(/^\n/, "").replace(/\s+$/, "");
+    var box = document.createElement("div");
+    var numeri = pre.hasAttribute("data-numeri");
+    box.className = "code" + (numeri ? "" : " snip");
+    var titolo = pre.getAttribute("data-titolo");
+    var head = "";
+    if (titolo || pre.hasAttribute("data-copia")) {
+      head = '<div class="code-head"><span>' + esc(titolo || "") + '</span><span class="sp"></span>' +
+        (pre.hasAttribute("data-copia") ? '<button class="btn" type="button">Copia</button>' : "") + "</div>";
+    }
+    box.innerHTML = head + "<pre>" + righeHtml(src) + "</pre>";
+    pre.replaceWith(box);
+    var b = $(".code-head .btn", box);
+    if (b) b.addEventListener("click", function () { copia(src, b); });
+  });
+
+  /* ---------- output della console ---------- */
+  function consoleHtml(t) {
+    var h = "", i = 0, stato = null;
+    for (; i < t.length; i++) {
+      var c = t.charCodeAt(i);
+      if (c === 1) { h += '<span class="in">'; continue; }
+      if (c === 3) { h += '<span class="err">'; continue; }
+      if (c === 2 || c === 4) { h += "</span>"; continue; }
+      h += esc(t[i]);
+    }
+    if ((t.split("\u0001").length) > (t.split("\u0002").length)) h += "</span>";
+    if ((t.split("\u0003").length) > (t.split("\u0004").length)) h += "</span>";
+    return h;
+  }
+
+  /* ---------- dati delle esecuzioni (gzip + base64) ---------- */
+  var datiPromessa = null;
+  function dati() {
+    if (datiPromessa) return datiPromessa;
+    var el = $("#dati-esecuzioni");
+    if (!el) return (datiPromessa = Promise.resolve({}));
+    var bin = Uint8Array.from(atob(el.textContent.trim()), function (c) { return c.charCodeAt(0); });
+    var ds = new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return (datiPromessa = new Response(ds).text().then(JSON.parse));
+  }
+
+  /* ---------- formattazione dei valori ---------- */
+  function val(v, prec) {
+    if (!v) return "";
+    switch (v.t) {
+      case "null": return '<span class="k">null</span>';
+      case "String": return '<span class="str">"' + esc(v.v) + '"</span>';
+      case "char": return "<span class=\"str\">'" + esc(v.v) + "'</span>";
+      case "array":
+        if (v.c.indexOf("[][]") >= 0) {
+          return '<span class="mat">' + v.v.map(function (r, i) { return val(r, prec && prec.v && prec.v[i]); }).join("") + "</span>";
+        }
+        if (!v.v.length) return '<span class="muted">vuoto (length 0)</span>';
+        return '<span class="arr">' + v.v.map(function (x, i) {
+          var p = prec && prec.v && prec.v[i];
+          var cam = p && JSON.stringify(p) !== JSON.stringify(x);
+          return '<span class="cella' + (cam ? " cambiata" : "") + '"><b>' + val(x) + "</b><i>" + i + "</i></span>";
+        }).join("") + (v.len > v.v.length ? " …" : "") + "</span>";
+      case "list":
+        if (!v.v.length) return '<span class="lista-vuota">ArrayList vuota · size 0</span>';
+        return '<span class="arr lista" title="ArrayList: size ' + v.len + (v.cap ? ", capacità interna " + v.cap : "") + '">' + v.v.map(function (x, i) {
+          var p = prec && prec.t === "list" && prec.v[i];
+          var cam = !prec || prec.t !== "list" ? false : !p || JSON.stringify(p) !== JSON.stringify(x);
+          return '<span class="cella' + (cam ? " cambiata" : "") + '"><b>' + val(x) + "</b><i>" + i + "</i></span>";
+        }).join("") + (v.len > v.v.length ? " …" : "") + '<span class="size">size ' + v.len + "</span></span>";
+      case "ref": return '<span class="ref" data-ref="' + v.id + '">→ ' + esc(v.c) + " #" + v.id + "</span>";
+      case "obj": return '<span class="muted">(oggetto ' + esc(v.c) + ")</span>";
+      default: return esc(v.v);
+    }
+  }
+  function tipoCorto(t) { return t.replace(/^java\.(lang|util)\./, ""); }
+  function nomeMetodo(f) {
+    if (f.m === "<init>") return "costruttore " + f.c;
+    if (f.m === "main") return f.c + ".main";
+    return (f.c ? f.c + "." : "") + f.m + "()";
+  }
+
+  /* ---------- esecuzione passo passo ---------- */
+  function Esecuzione(el, d) {
+    var self = this;
+    var note = [];
+    try { note = JSON.parse(el.getAttribute("data-note") || "[]"); } catch (e) {}
+    var files = Object.keys(d.files);
+    var fileMain = d.main + ".java";
+    if (files.indexOf(fileMain) > 0) { files.splice(files.indexOf(fileMain), 1); files.unshift(fileMain); }
+    var passi = d.steps.slice();
+    passi.push({ fine: true, o: d.output.length, f: passi.length ? passi[passi.length - 1].f : fileMain, stack: [], heap: {} });
+    var i = -1, tab = files[0];
+    var soloCodice = el.hasAttribute("data-solo-codice");
+
+    el.innerHTML =
+      '<div class="tr">' +
+      '<div class="code"><div class="code-head"><div class="tabs" role="tablist"></div><span class="sp"></span><button class="btn" type="button" data-copia>Copia</button></div><pre></pre></div>' +
+      (soloCodice ? "" :
+      '<button class="btn pri tr-avvia" type="button">▶ Esegui passo passo</button>' +
+      '<div class="tr-vivo" hidden>' +
+      '<div class="tr-ctrl"><button class="btn icon" data-v="0" title="Dall\'inizio" type="button">⏮</button>' +
+      '<button class="btn icon" data-v="-1" title="Indietro (freccia sinistra)" type="button">◀ Indietro</button>' +
+      '<button class="btn pri" data-v="1" title="Avanti (freccia destra)" type="button">Avanti ▶</button>' +
+      '<button class="btn icon" data-v="9" title="Fino alla fine" type="button">⏭</button>' +
+      '<input type="range" min="0" value="0" aria-label="Passo"><span class="contatore"></span></div>' +
+      '<p class="tr-spiega">La riga con la freccia <b>→</b> è quella che il computer <b>sta per eseguire</b>. Le variabili mostrano i valori <b>prima</b> di quella riga; in giallo quelle appena cambiate. Puoi usare anche le frecce ← → della tastiera.</p>' +
+      '<div class="tr-nota" aria-live="polite"></div>' +
+      '<div class="tr-pan"><div class="pan tr-vars"><h4>Variabili</h4><div></div></div><div class="pan tr-heap"><h4>Oggetti creati con new</h4><div></div></div></div>' +
+      '<div class="console"><div class="console-head">Terminale (output)</div><pre></pre></div>' +
+      "</div>") + "</div>";
+
+    var tabs = $(".tabs", el), pre = $(".code pre", el);
+    files.forEach(function (f) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = f; b.setAttribute("role", "tab");
+      b.addEventListener("click", function () { tab = f; disegnaCodice(); });
+      tabs.appendChild(b);
+    });
+    var cache = {};
+    function disegnaCodice() {
+      if (!cache[tab]) cache[tab] = righeHtml(d.files[tab].replace(/\s+$/, ""));
+      pre.innerHTML = cache[tab];
+      $$("button", tabs).forEach(function (b) { b.setAttribute("aria-selected", b.textContent === tab); });
+      $(".code-head [data-copia]", el).textContent = files.length > 1 ? "Copia " + tab : "Copia";
+      segna();
+    }
+    $(".code-head [data-copia]", el).addEventListener("click", function (e) { copia(d.files[tab], e.currentTarget); });
+    function segna() {
+      $$(".ln.cur, .ln.prev", pre).forEach(function (x) { x.classList.remove("cur", "prev"); });
+      $$("button", tabs).forEach(function (b) { b.classList.remove("qui"); });
+      if (i < 0) return;
+      var p = passi[i];
+      $$("button", tabs).forEach(function (b) { if (b.textContent === p.f && !p.fine) b.classList.add("qui"); });
+      if (p.fine) return;
+      if (p.f === tab) {
+        var r = pre.children[p.l - 1];
+        if (r) {
+          r.classList.add("cur");
+          var box = pre.getBoundingClientRect(), rb = r.getBoundingClientRect();
+          if (rb.top < box.top || rb.bottom > box.bottom) pre.scrollTop += rb.top - box.top - 60;
+        }
+      }
+      var q = passi[i - 1];
+      if (q && !q.fine && q.f === tab && !(q.l === p.l && q.f === p.f)) {
+        var rp = pre.children[q.l - 1];
+        if (rp) rp.classList.add("prev");
+      }
+    }
+    disegnaCodice();
+    if (soloCodice) return;
+
+    var vivo = $(".tr-vivo", el), range = $("input[type=range]", el), cont = $(".contatore", el);
+    range.max = passi.length - 1;
+    $(".tr-avvia", el).addEventListener("click", function (e) {
+      e.currentTarget.hidden = true; vivo.hidden = false; vai(0);
+      $('[data-v="1"]', el).focus();
+    });
+    $$(".tr-ctrl [data-v]", el).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var v = +b.getAttribute("data-v");
+        vai(v === 0 ? 0 : v === 9 ? passi.length - 1 : i + v);
+      });
+    });
+    range.addEventListener("input", function () { vai(+range.value); });
+    el.addEventListener("keydown", function (e) {
+      if (vivo.hidden || e.target.tagName === "INPUT" && e.target.type !== "range") return;
+      if (e.key === "ArrowRight") { vai(i + 1); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { vai(i - 1); e.preventDefault(); }
+    });
+
+    function vai(n) {
+      n = Math.max(0, Math.min(passi.length - 1, n));
+      i = n;
+      var p = passi[i];
+      if (!p.fine && p.f !== tab) tab = p.f, disegnaCodice(); else segna();
+      range.value = i;
+      cont.textContent = p.fine ? "fine" : "passo " + (i + 1) + " di " + (passi.length - 1);
+      // nota
+      var nota = "";
+      if (p.ret) nota += '<div class="ret">↩ ' + esc(p.ret.m.replace(/^.*\./, "")) + "() ha restituito " + val(p.ret.v) + "</div>";
+      if (p.fine) nota += "<div>Il programma è finito: il metodo <code>main</code> è arrivato all'ultima parentesi graffa.</div>";
+      else note.forEach(function (n) {
+        if (n.riga === p.l && (!n.file || n.file === p.f)) nota += "<div>" + n.testo + "</div>";
+      });
+      $(".tr-nota", el).innerHTML = nota;
+      // variabili
+      var prec = passi[i - 1];
+      var vh = "";
+      var stack = p.stack.slice().reverse();
+      if (!stack.length) vh = '<div class="vuoto">Nessun metodo in esecuzione.</div>';
+      stack.forEach(function (f, k) {
+        var depth = p.stack.length - 1 - k;
+        var pf = prec && prec.stack[depth] && prec.stack[depth].m === f.m && prec.stack[depth].c === f.c ? prec.stack[depth] : null;
+        var pv = {};
+        if (pf) pf.vars.forEach(function (x) { pv[x[0]] = x[2]; });
+        vh += '<div class="frame' + (k === 0 ? " att" : "") + '"><div class="frame-t">' + esc(nomeMetodo(f)) +
+          (k === 0 ? "<small>sta eseguendo</small>" : "<small>aspetta che finisca il metodo chiamato</small>") +
+          (f.this ? '<small>this = </small>' + val(f.this) : "") + "</div>";
+        if (!f.vars.length) vh += '<div class="vuoto">nessuna variabile locale (ancora)</div>';
+        else {
+          vh += '<table class="vars">';
+          f.vars.forEach(function (x) {
+            var cam = pf && (!(x[0] in pv) || JSON.stringify(pv[x[0]]) !== JSON.stringify(x[2]));
+            vh += '<tr class="' + (cam ? "cambiata" : "") + '"><td class="nome">' + esc(x[0]) + '</td><td class="tipo">' + esc(tipoCorto(x[1])) + '</td><td class="val">' + val(x[2], pf && pv[x[0]]) + "</td></tr>";
+          });
+          vh += "</table>";
+        }
+        vh += "</div>";
+      });
+      if (p.static) {
+        vh += '<div class="frame"><div class="frame-t">variabili static</div><table class="vars">';
+        p.static.forEach(function (x) { vh += '<tr><td class="nome">' + esc(x[0]) + '</td><td class="tipo">' + esc(tipoCorto(x[1])) + '</td><td class="val">' + val(x[2]) + "</td></tr>"; });
+        vh += "</table></div>";
+      }
+      $(".tr-vars > div", el).innerHTML = vh;
+      // heap
+      var ids = Object.keys(p.heap).sort(function (a, b) { return a - b; });
+      var hh = ids.length ? "" : '<div class="vuoto">Nessun oggetto creato con new (Scanner e String non sono mostrati qui).</div>';
+      ids.forEach(function (id) {
+        var o = p.heap[id], po = prec && prec.heap && prec.heap[id];
+        var pv = {};
+        if (po) po.f.forEach(function (x) { pv[x[0]] = x[2]; });
+        hh += '<div class="obj" data-obj="' + id + '"><div class="obj-t">' + esc(o.c) + " #" + id + "</div>";
+        if (!o.f.length) hh += '<div class="vuoto">nessun attributo</div>';
+        else {
+          hh += '<table class="vars">';
+          o.f.forEach(function (x) {
+            var cam = prec && (!po || JSON.stringify(pv[x[0]]) !== JSON.stringify(x[2]));
+            hh += '<tr class="' + (cam ? "cambiata" : "") + '"><td class="nome">' + esc(x[0]) + '</td><td class="tipo">' + esc(tipoCorto(x[1])) + '</td><td class="val">' + val(x[2], po && pv[x[0]]) + "</td></tr>";
+          });
+          hh += "</table>";
+        }
+        hh += "</div>";
+      });
+      $(".tr-heap > div", el).innerHTML = hh;
+      // console
+      var out = d.output.slice(0, p.o);
+      $(".console pre", el).innerHTML = consoleHtml(out) + (p.fine ? '\n<span class="fine">— programma terminato —</span>' : '<span class="cursore"> </span>');
+    }
+    el.addEventListener("mouseover", function (e) {
+      var r = e.target.closest && e.target.closest("[data-ref]");
+      $$(".obj.evid", el).forEach(function (o) { o.classList.remove("evid"); });
+      if (r) { var o = $('[data-obj="' + r.getAttribute("data-ref") + '"]', el); if (o) o.classList.add("evid"); }
+    });
+  }
+
+  function avviaEsecuzioni(radice) {
+    var els = $$("[data-esecuzione]:not([data-pronto])", radice);
+    if (!els.length) return;
+    dati().then(function (D) {
+      els.forEach(function (el) {
+        el.setAttribute("data-pronto", "");
+        var d = D[el.getAttribute("data-esecuzione")];
+        if (d) new Esecuzione(el, d);
+      });
+    });
+  }
+  function avviaOutput(radice) {
+    var els = $$("[data-output]:not([data-pronto])", radice);
+    if (!els.length) return;
+    dati().then(function (D) {
+      els.forEach(function (el) {
+        el.setAttribute("data-pronto", "");
+        var d = D[el.getAttribute("data-output")];
+        if (d) $("pre", el).innerHTML = consoleHtml(d.output.replace(/\n$/, ""));
+      });
+    });
+  }
+  // le esecuzioni visibili subito; quelle dentro soluzioni/aiuti nascosti quando si aprono
+  avviaEsecuzioni(document);
+  avviaOutput(document);
+
+  /* ---------- animazioni (ordinamento, ricerca, array che crescono) ---------- */
+  function casuali(n, max, distinti) {
+    var r = [], usati = {};
+    while (r.length < n) {
+      var x = 1 + Math.floor(Math.random() * max);
+      if (distinti && usati[x]) continue;
+      usati[x] = 1; r.push(x);
+    }
+    return r;
+  }
+  var ALGO = {
+    bubble: function (v) {
+      var a = v.slice(), n = a.length, F = [], conf = 0, sc = 0, ok = {};
+      function fr(t, hl, ptr) { var h = {}; for (var k in ok) h[k] = "ok"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: a.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { confronti: conf, scambi: sc } }); }
+      fr("Parto dall'inizio. Confronto ogni elemento con quello <b>subito dopo</b>: se sono nell'ordine sbagliato li scambio.");
+      for (var giro = 0; giro < n - 1; giro++) {
+        var scambiato = false;
+        for (var j = 0; j < n - 1 - giro; j++) {
+          conf++;
+          var p = {}; p[j] = "j"; p[j + 1] = "j+1";
+          var h = {}; h[j] = "conf"; h[j + 1] = "conf";
+          if (a[j] > a[j + 1]) {
+            fr("Giro " + (giro + 1) + ": confronto <code>v[" + j + "]</code> = " + a[j] + " e <code>v[" + (j + 1) + "]</code> = " + a[j + 1] + ". " + a[j] + " &gt; " + a[j + 1] + ": sono nell'ordine sbagliato, <b>li scambio</b>.", h, p);
+            var t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; sc++; scambiato = true;
+            var h2 = {}; h2[j] = "scambio"; h2[j + 1] = "scambio";
+            fr("Scambiati: ora " + a[j] + " viene prima di " + a[j + 1] + ".", h2, p);
+          } else {
+            fr("Giro " + (giro + 1) + ": confronto <code>v[" + j + "]</code> = " + a[j] + " e <code>v[" + (j + 1) + "]</code> = " + a[j + 1] + ". Sono già in ordine: non faccio niente.", h, p);
+          }
+        }
+        ok[n - 1 - giro] = 1;
+        if (!scambiato) {
+          for (var k = 0; k < n; k++) ok[k] = 1;
+          fr("In tutto il giro " + (giro + 1) + " non ho fatto <b>nessuno scambio</b>: vuol dire che l'array è già ordinato. Con il controllo <code>scambiato</code> mi fermo qui.");
+          return F;
+        }
+        fr("Fine del giro " + (giro + 1) + ": il più grande tra quelli rimasti (" + a[n - 1 - giro] + ") è \"salito\" in fondo come una bolla. È al suo posto: non lo tocco più.");
+      }
+      ok[0] = 1;
+      fr("Ordinato! " + conf + " confronti e " + sc + " scambi.");
+      return F;
+    },
+    selection: function (v) {
+      var a = v.slice(), n = a.length, F = [], conf = 0, sc = 0, ok = {};
+      function fr(t, hl, ptr) { var h = {}; for (var k in ok) h[k] = "ok"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: a.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { confronti: conf, scambi: sc } }); }
+      fr("Per ogni posizione <code>i</code> cerco il <b>minimo</b> tra gli elementi da <code>i</code> in poi, poi lo scambio con quello in posizione <code>i</code>.");
+      for (var i = 0; i < n - 1; i++) {
+        var min = i, p = {}, h = {};
+        p[i] = "i"; h[i] = "min";
+        fr("Posizione " + i + ": per ora il minimo è <code>v[" + i + "]</code> = " + a[i] + ".", h, p);
+        for (var j = i + 1; j < n; j++) {
+          conf++;
+          p = {}; p[i] = "i"; p[j] = "j"; if (min !== i) p[min] = "min";
+          h = {}; h[min] = "min"; h[j] = "conf";
+          if (a[j] < a[min]) {
+            fr("Confronto " + a[j] + " con il minimo " + a[min] + ": " + a[j] + " è più piccolo, <b>è il nuovo minimo</b>.", h, p);
+            min = j;
+          } else {
+            fr("Confronto " + a[j] + " con il minimo " + a[min] + ": non è più piccolo.", h, p);
+          }
+        }
+        p = {}; p[i] = "i"; p[min] = min === i ? "i = min" : "min";
+        if (min !== i) {
+          var t = a[i]; a[i] = a[min]; a[min] = t; sc++;
+          h = {}; h[i] = "scambio"; h[min] = "scambio";
+          fr("Scambio <code>v[" + i + "]</code> con <code>v[" + min + "]</code>: il minimo (" + a[i] + ") va in posizione " + i + ".", h, p);
+        } else {
+          fr("Il minimo è già in posizione " + i + ": nessuno scambio.", {}, p);
+        }
+        ok[i] = 1;
+      }
+      ok[n - 1] = 1;
+      fr("Ordinato! " + conf + " confronti e " + sc + " scambi. L'ultimo elemento è per forza al suo posto.");
+      return F;
+    },
+    insertion: function (v) {
+      var a = v.slice(), n = a.length, F = [], conf = 0, sp = 0, ord = 1;
+      function fr(t, hl, ptr) { var h = {}; for (var k = 0; k < ord; k++) h[k] = "ok"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: a.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { confronti: conf, spostamenti: sp } }); }
+      fr("La parte verde è già ordinata (all'inizio è solo il primo elemento). Prendo uno alla volta gli altri e li <b>inserisco al posto giusto</b> nella parte ordinata, come le carte in mano.");
+      for (var i = 1; i < n; i++) {
+        var chiave = a[i], j = i - 1, p = {}, h = {};
+        p[i] = "i"; h[i] = "chiave";
+        fr("Prendo <code>chiave</code> = " + chiave + " (posizione " + i + ") e cerco dove inserirlo a sinistra.", h, p);
+        while (j >= 0) {
+          conf++;
+          p = {}; p[j] = "j"; h = {}; h[j] = "conf";
+          if (a[j] > chiave) {
+            fr(a[j] + " &gt; " + chiave + ": sposto " + a[j] + " di un posto a destra.", h, p);
+            a[j + 1] = a[j]; sp++;
+            h = {}; h[j + 1] = "scambio";
+            fr("Spostato. Ora c'è un \"buco\" in posizione " + j + " (per il momento il valore è doppio).", h, p);
+            j--;
+          } else {
+            fr(a[j] + " ≤ " + chiave + ": mi fermo, la chiave va subito dopo.", h, p);
+            break;
+          }
+        }
+        a[j + 1] = chiave; ord = i + 1;
+        p = {}; p[j + 1] = "chiave"; h = {}; h[j + 1] = "nuovo";
+        fr("Metto la chiave " + chiave + " in posizione " + (j + 1) + ".", h, p);
+      }
+      fr("Ordinato! " + conf + " confronti e " + sp + " spostamenti.");
+      return F;
+    },
+    lineare: function (v, x) {
+      var F = [], conf = 0, fuori = {};
+      function fr(t, hl, ptr) { var h = {}; for (var k in fuori) h[k] = "fuori"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: v.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { confronti: conf } }); }
+      fr("Cerco " + x + " guardando gli elementi <b>uno alla volta</b>, dall'inizio.");
+      for (var i = 0; i < v.length; i++) {
+        conf++;
+        var p = {}; p[i] = "i"; var h = {};
+        if (v[i] === x) { h[i] = "trovato"; fr("<code>v[" + i + "]</code> = " + v[i] + ": <b>trovato</b> in posizione " + i + " dopo " + conf + " confronti.", h, p); return F; }
+        h[i] = "conf";
+        fr("<code>v[" + i + "]</code> = " + v[i] + ": non è " + x + ", vado avanti.", h, p);
+        fuori[i] = 1;
+      }
+      fr("Ho guardato tutti gli elementi: " + x + " <b>non c'è</b>. Mi sono serviti " + conf + " confronti (tutti!).");
+      return F;
+    },
+    binaria: function (v, x) {
+      var F = [], conf = 0, sx = 0, dx = v.length - 1;
+      function fr(t, hl, ptr) { var h = {}; for (var k = 0; k < v.length; k++) if (k < sx || k > dx) h[k] = "fuori"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: v.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { confronti: conf } }); }
+      function pp(m) { var p = {}; p[sx] = "sx"; p[dx] = (p[dx] ? p[dx] + " " : "") + "dx"; if (m !== undefined) p[m] = (p[m] ? p[m] + " " : "") + "medio"; return p; }
+      fr("L'array è <b>ordinato</b>. Cerco " + x + " tra <code>sx</code> = " + sx + " e <code>dx</code> = " + dx + ".", {}, pp());
+      while (sx <= dx) {
+        var m = Math.floor((sx + dx) / 2), h = {};
+        conf++; h[m] = "conf";
+        if (v[m] === x) { h[m] = "trovato"; fr("<code>medio</code> = (" + sx + " + " + dx + ") / 2 = " + m + ". <code>v[" + m + "]</code> = " + v[m] + ": <b>trovato</b> dopo " + conf + " confronti!", h, pp(m)); return F; }
+        if (v[m] < x) {
+          fr("<code>medio</code> = (" + sx + " + " + dx + ") / 2 = " + m + ". <code>v[" + m + "]</code> = " + v[m] + " è <b>più piccolo</b> di " + x + ": il numero, se c'è, è a destra. Scarto la metà sinistra: <code>sx = medio + 1</code>.", h, pp(m));
+          sx = m + 1;
+        } else {
+          fr("<code>medio</code> = (" + sx + " + " + dx + ") / 2 = " + m + ". <code>v[" + m + "]</code> = " + v[m] + " è <b>più grande</b> di " + x + ": il numero, se c'è, è a sinistra. Scarto la metà destra: <code>dx = medio - 1</code>.", h, pp(m));
+          dx = m - 1;
+        }
+        if (sx <= dx) fr("Ora cerco tra <code>sx</code> = " + sx + " e <code>dx</code> = " + dx + ".", {}, pp());
+      }
+      fr("<code>sx</code> (" + sx + ") è diventato più grande di <code>dx</code> (" + dx + "): non è rimasto niente in cui cercare. " + x + " <b>non c'è</b>. Confronti: " + conf + ".");
+      return F;
+    },
+    inserisci: function (v, x, quanti, pos) {
+      var a = v.slice(), F = [], sp = 0;
+      function fr(t, hl, ptr) { F.push({ righe: [{ nome: "v", v: a.slice(), hl: hl || {}, ptr: ptr || {}, vuote: quanti }], testo: t, c: { spostamenti: sp }, extra: "quanti = " + quanti }); }
+      fr("Voglio inserire " + x + " in posizione " + pos + ". Le caselle usate sono le prime <code>quanti</code> = " + quanti + "; le altre (tratteggiate) sono libere.", {}, mk(pos, "pos"));
+      for (var i = quanti; i > pos; i--) {
+        a[i] = a[i - 1]; sp++;
+        var h = {}; h[i] = "scambio"; h[i - 1] = "conf";
+        fr("<code>v[" + i + "] = v[" + (i - 1) + "]</code>: sposto " + a[i] + " un posto a destra. Parto dal <b>fondo</b>, altrimenti sovrascriverei i valori.", h, mk(i, "i"));
+      }
+      a[pos] = x; quanti++;
+      var h2 = {}; h2[pos] = "nuovo";
+      fr("La casella " + pos + " è libera: <code>v[" + pos + "] = " + x + "</code> e <code>quanti++</code>.", h2, mk(pos, "pos"));
+      return F;
+      function mk(k, s) { var p = {}; p[k] = s; return p; }
+    },
+    rimuovi: function (v, x, quanti, pos) {
+      var a = v.slice(), F = [], sp = 0;
+      function fr(t, hl, ptr) { F.push({ righe: [{ nome: "v", v: a.slice(), hl: hl || {}, ptr: ptr || {}, vuote: quanti }], testo: t, c: { spostamenti: sp }, extra: "quanti = " + quanti }); }
+      var h0 = {}; h0[pos] = "conf";
+      fr("Voglio togliere l'elemento in posizione " + pos + " (" + a[pos] + "). Sposto a sinistra tutti quelli dopo, così il buco si chiude.", h0, mk(pos, "pos"));
+      for (var i = pos; i < quanti - 1; i++) {
+        a[i] = a[i + 1]; sp++;
+        var h = {}; h[i] = "scambio"; h[i + 1] = "conf";
+        fr("<code>v[" + i + "] = v[" + (i + 1) + "]</code>: sposto " + a[i] + " un posto a sinistra. Qui si parte dall'<b>inizio</b>.", h, mk(i, "i"));
+      }
+      quanti--; a[quanti] = 0;
+      fr("<code>quanti--</code>: ora gli elementi usati sono " + quanti + ". L'ultima casella torna libera (le metto 0 per pulizia).", {}, {});
+      return F;
+      function mk(k, s) { var p = {}; p[k] = s; return p; }
+    },
+    cresci: function (v, x) {
+      var a = v.slice(), n = a.length, nuovo = [], F = [], cop = 0;
+      for (var k = 0; k < n * 2; k++) nuovo.push(0);
+      function fr(t, rv, rn, testoExtra) { F.push({ righe: [rv, rn], testo: t, c: { copiati: cop }, extra: testoExtra }); }
+      fr("L'array <code>v</code> è <b>pieno</b> (" + n + " caselle su " + n + ") e voglio aggiungere " + x + ". Un array non si può allungare: ne creo uno nuovo, <b>lungo il doppio</b>.",
+        { nome: "v", v: a.slice(), hl: {} }, { nome: "nuovo", v: nuovo.slice(), hl: {}, vuote: 0 }, "quanti = " + n);
+      for (var i = 0; i < n; i++) {
+        nuovo[i] = a[i]; cop++;
+        var h1 = {}; h1[i] = "conf"; var h2 = {}; h2[i] = "nuovo"; var p = {}; p[i] = "i";
+        fr("<code>nuovo[" + i + "] = v[" + i + "]</code>: copio " + a[i] + ".", { nome: "v", v: a.slice(), hl: h1, ptr: p }, { nome: "nuovo", v: nuovo.slice(), hl: h2, ptr: p, vuote: i + 1 }, "quanti = " + n);
+      }
+      fr("<code>v = nuovo;</code> Ora la variabile <code>v</code> indica l'array grande. Quello vecchio non serve più: Java lo butta via da solo.",
+        { nome: "(vecchio)", v: a.slice(), hl: {}, spento: true }, { nome: "v", v: nuovo.slice(), hl: {}, vuote: n }, "quanti = " + n);
+      nuovo[n] = x;
+      var h3 = {}; h3[n] = "nuovo";
+      fr("Adesso c'è posto: <code>v[quanti] = " + x + "; quanti++;</code>", { nome: "(vecchio)", v: a.slice(), hl: {}, spento: true }, { nome: "v", v: nuovo.slice(), hl: h3, vuote: n + 1 }, "quanti = " + (n + 1));
+      return F;
+    },
+    scambio: function (v) {
+      var a = v.slice(), F = [], t = "";
+      function fr(txt, hl, th) { F.push({ righe: [{ nome: "v", v: a.slice(), hl: hl || {}, ptr: { 0: "i", 1: "j" } }, { nome: "temp", v: [t], hl: th ? { 0: th } : {}, vuote: t === "" ? 0 : 1, noind: true }], testo: txt }); }
+      fr("Voglio scambiare <code>v[i]</code> e <code>v[j]</code>. Se scrivessi subito <code>v[i] = v[j]</code> perderei il valore di <code>v[i]</code>: prima lo metto da parte.");
+      t = a[0]; fr("<code>int temp = v[i];</code> Il " + t + " è al sicuro in <code>temp</code>.", { 0: "conf" }, "nuovo");
+      a[0] = a[1]; fr("<code>v[i] = v[j];</code> Ora in <code>v[i]</code> c'è " + a[0] + " (il " + t + " qui è stato sovrascritto, ma abbiamo la copia).", { 0: "scambio" });
+      a[1] = t; fr("<code>v[j] = temp;</code> Il " + t + " torna in <code>v[j]</code>. Scambio fatto!", { 1: "scambio" }, "conf");
+      return F;
+    }
+  };
+
+  function Animazione(el) {
+    var tipo = el.getAttribute("data-anima");
+    var barre = ["bubble", "selection", "insertion"].indexOf(tipo) >= 0;
+    var cerca = tipo === "lineare" || tipo === "binaria";
+    var n = +(el.getAttribute("data-n") || (barre ? 8 : cerca ? 12 : 6));
+    var valori = (el.getAttribute("data-valori") || "").split(",").filter(Boolean).map(Number);
+    var x = +(el.getAttribute("data-x") || 0);
+    var F = [], i = 0, timer = null;
+    var titolo = el.getAttribute("data-titolo") || "";
+    el.innerHTML =
+      '<div class="ani">' +
+      (titolo ? '<div class="ani-t">' + esc(titolo) + "</div>" : "") +
+      '<div class="ani-ctrl">' +
+      '<button class="btn icon" data-a="inizio" type="button" title="Dall\'inizio">⏮</button>' +
+      '<button class="btn icon" data-a="-1" type="button" title="Indietro">◀</button>' +
+      '<button class="btn pri" data-a="play" type="button">▶ Avvia</button>' +
+      '<button class="btn icon" data-a="1" type="button" title="Un passo avanti">▶|</button>' +
+      '<label class="ani-vel">Velocità <input type="range" min="1" max="5" value="3" aria-label="Velocità"></label>' +
+      (cerca ? '<label class="ani-cerca">Cerco <input type="number" inputmode="numeric" value="' + x + '" aria-label="Numero da cercare"></label>' : "") +
+      '<button class="btn" data-a="nuovi" type="button">🎲 Nuovi numeri</button>' +
+      "</div>" +
+      '<div class="ani-vista' + (barre ? " barre" : " celle") + '"></div>' +
+      '<div class="ani-info"><span class="ani-cont"></span><span class="ani-passo"></span></div>' +
+      '<div class="ani-testo" aria-live="polite"></div>' +
+      "</div>";
+    var vista = $(".ani-vista", el), testo = $(".ani-testo", el), cont = $(".ani-cont", el), passo = $(".ani-passo", el);
+    var bPlay = $('[data-a="play"]', el), vel = $(".ani-vel input", el), inCerca = $(".ani-cerca input", el);
+
+    function genera(nuovi) {
+      stop();
+      if (nuovi || !valori.length) {
+        if (barre) valori = casuali(n, 20, false);
+        else if (tipo === "binaria") valori = casuali(n, 60, true).sort(function (a, b) { return a - b; });
+        else if (tipo === "lineare") valori = casuali(n, 60, true);
+        else if (tipo === "scambio") valori = casuali(2, 9, true);
+        else valori = casuali(n, 9, false);
+        if (cerca) {
+          x = Math.random() < 0.75 ? valori[Math.floor(Math.random() * valori.length)] : casuali(1, 60)[0];
+          inCerca.value = x;
+        }
+      }
+      if (cerca) x = +inCerca.value;
+      if (tipo === "inserisci" || tipo === "rimuovi") {
+        var cap = valori.length, quanti = cap - 2;
+        var arr = valori.slice(0, quanti).concat([0, 0]);
+        if (tipo === "inserisci") arr = valori.slice(0, quanti - 1).concat([0, 0, 0]), quanti = quanti - 1;
+        var pos = +(el.getAttribute("data-pos") || 1);
+        if (nuovi) pos = Math.floor(Math.random() * (quanti - 1));
+        F = ALGO[tipo](arr, +(el.getAttribute("data-x") || 7), quanti, pos);
+      } else if (tipo === "cresci") F = ALGO.cresci(valori, +(el.getAttribute("data-x") || 9));
+      else F = ALGO[tipo](valori, x);
+      i = 0; disegna();
+    }
+    function disegna() {
+      var f = F[i], max = 1;
+      f.righe.forEach(function (r) { r.v.forEach(function (y) { if (+y > max) max = +y; }); });
+      vista.innerHTML = f.righe.map(function (r) {
+        var h = '<div class="ani-riga' + (r.spento ? " spento" : "") + '">' + (r.nome ? '<span class="ani-nome">' + esc(r.nome) + "</span>" : "") + '<div class="ani-el">';
+        r.v.forEach(function (y, k) {
+          var cls = (r.hl[k] || "") + (r.vuote !== undefined && k >= r.vuote ? " vuota" : "");
+          var pt = r.ptr && r.ptr[k] ? '<em>' + esc(r.ptr[k]) + "</em>" : "<em></em>";
+          if (barre) h += '<div class="ani-b ' + cls + '"><span class="ani-h" style="height:' + Math.max(6, 100 * y / max) + '%"><b>' + y + "</b></span><i>" + k + "</i>" + pt + "</div>";
+          else h += '<div class="ani-c ' + cls + '"><b>' + (y === "" ? "&nbsp;" : y) + "</b>" + (r.noind ? "" : "<i>" + k + "</i>") + pt + "</div>";
+        });
+        return h + "</div></div>";
+      }).join("");
+      testo.innerHTML = f.testo;
+      var c = f.c || {};
+      cont.innerHTML = Object.keys(c).map(function (k) { return k + ": <b>" + c[k] + "</b>"; }).join(" · ") + (f.extra ? (Object.keys(c).length ? " · " : "") + "<code>" + esc(f.extra) + "</code>" : "");
+      passo.textContent = "passo " + (i + 1) + " di " + F.length;
+    }
+    function vai(k) { i = Math.max(0, Math.min(F.length - 1, k)); disegna(); }
+    function stop() { if (timer) clearInterval(timer); timer = null; bPlay.textContent = "▶ Avvia"; }
+    function play() {
+      if (i >= F.length - 1) vai(0);
+      bPlay.textContent = "❚❚ Pausa";
+      var ms = [1600, 1100, 700, 380, 150][vel.value - 1];
+      timer = setInterval(function () { if (i >= F.length - 1) stop(); else vai(i + 1); }, ms);
+    }
+    $$(".ani-ctrl [data-a]", el).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var a = b.getAttribute("data-a");
+        if (a === "play") { if (timer) stop(); else play(); return; }
+        stop();
+        if (a === "inizio") vai(0);
+        else if (a === "nuovi") genera(true);
+        else vai(i + (+a));
+      });
+    });
+    vel.addEventListener("input", function () { if (timer) { stop(); play(); } });
+    if (inCerca) inCerca.addEventListener("change", function () { genera(false); });
+    genera(false);
+  }
+  $$("[data-anima]").forEach(function (el) { new Animazione(el); });
+
+  /* gara fra algoritmi: conta confronti e scambi sugli stessi numeri */
+  function conta(nome, v) {
+    var F = ALGO[nome](v), u = F[F.length - 1].c;
+    return { confronti: u.confronti, scambi: u.scambi !== undefined ? u.scambi : u.spostamenti };
+  }
+  $$("[data-gara]").forEach(function (el) {
+    el.innerHTML = '<div class="ani"><div class="ani-ctrl">' +
+      '<label class="ani-vel">Quanti numeri <select><option>8</option><option selected>20</option><option>50</option><option>100</option></select></label>' +
+      '<button class="btn pri" data-g="caso" type="button">🎲 In ordine casuale</button>' +
+      '<button class="btn" data-g="ord" type="button">Già ordinati</button>' +
+      '<button class="btn" data-g="inv" type="button">Al contrario</button></div>' +
+      '<div class="gara-out"></div></div>';
+    var sel = $("select", el), out = $(".gara-out", el);
+    function corri(modo) {
+      var n = +sel.value, v = casuali(n, 99, false);
+      if (modo === "ord") v.sort(function (a, b) { return a - b; });
+      if (modo === "inv") v.sort(function (a, b) { return b - a; });
+      var ris = [["Bubble sort (con scambiato)", conta("bubble", v)], ["Selection sort", conta("selection", v)], ["Insertion sort", conta("insertion", v)]];
+      var max = 1;
+      ris.forEach(function (r) { max = Math.max(max, r[1].confronti, r[1].scambi); });
+      out.innerHTML = '<p class="small muted">' + n + " numeri " + (modo === "ord" ? "già in ordine" : modo === "inv" ? "in ordine inverso" : "in ordine casuale") + ": " + esc(v.slice(0, 20).join(", ")) + (n > 20 ? ", …" : "") + "</p>" +
+        ris.map(function (r) {
+          return '<div class="gara-r"><b>' + r[0] + '</b><div class="gara-b"><span style="width:' + 100 * r[1].confronti / max + '%" class="gc"></span><small>confronti: ' + r[1].confronti + "</small></div>" +
+            '<div class="gara-b"><span style="width:' + 100 * r[1].scambi / max + '%" class="gs"></span><small>' + (r[0].indexOf("Insertion") === 0 ? "spostamenti" : "scambi") + ": " + r[1].scambi + "</small></div></div>";
+        }).join("");
+    }
+    $$("[data-g]", el).forEach(function (b) { b.addEventListener("click", function () { corri(b.getAttribute("data-g")); }); });
+    sel.addEventListener("change", function () { corri("caso"); });
+    corri("caso");
+  });
+
+  /* ---------- esercizi ---------- */
+  var esercizi = $$(".es");
+  function aggiornaProgresso() {
+    var n = esercizi.length, f = esercizi.filter(function (e) { return e.classList.contains("fatto"); }).length;
+    $$(".progress").forEach(function (p) {
+      if (p.closest(".cap")) return;
+      $(".bar i", p).style.width = (n ? 100 * f / n : 0) + "%";
+      $("span", p).textContent = f + " esercizi fatti su " + n;
+    });
+  }
+  esercizi.forEach(function (es) {
+    var id = es.id;
+    var cb = $(".es-h input", es);
+    if (leggi("fatto:" + id) === "1") { es.classList.add("fatto"); cb.checked = true; }
+    cb.addEventListener("change", function () {
+      es.classList.toggle("fatto", cb.checked);
+      salva("fatto:" + id, cb.checked ? "1" : "0");
+      aggiornaProgresso();
+    });
+    var aiuti = $$(".aiuto-b", es), sol = $(".sol", es), bAiuto = $(".b-aiuto", es), bOut = $(".b-out", es), out = $(".es-output", es);
+    var mostrati = 0;
+    function etichetta() {
+      if (mostrati < aiuti.length) bAiuto.textContent = "💡 Aiuto " + (mostrati + 1) + " di " + aiuti.length;
+      else bAiuto.textContent = "Mostra il codice";
+      bAiuto.className = "btn b-aiuto " + (mostrati < aiuti.length ? "aiuto" : "pri");
+    }
+    if (bAiuto) {
+      etichetta();
+      bAiuto.addEventListener("click", function () {
+        if (mostrati < aiuti.length) {
+          aiuti[mostrati].hidden = false; mostrati++; etichetta();
+        } else {
+          sol.hidden = false; bAiuto.hidden = true; avviaEsecuzioni(sol);
+          sol.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+    if (bOut) bOut.addEventListener("click", function () {
+      out.hidden = !out.hidden;
+      bOut.textContent = out.hidden ? "Mostra output atteso" : "Nascondi output atteso";
+      avviaOutput(es);
+    });
+  });
+  aggiornaProgresso();
+  $$("details").forEach(function (d) { d.addEventListener("toggle", function () { if (d.open) { avviaEsecuzioni(d); avviaOutput(d); } }); });
+
+  /* ---------- indice: avanzamento per capitolo ---------- */
+  $$("a.cap[data-es]").forEach(function (a) {
+    var ids = a.getAttribute("data-es").split(",").filter(Boolean);
+    var p = $(".progress", a);
+    if (!ids.length) { if (p) p.hidden = true; return; }
+    var f = ids.filter(function (id) { return leggi("fatto:" + id) === "1"; }).length;
+    $(".bar i", p).style.width = 100 * f / ids.length + "%";
+    $("span", p).textContent = f + "/" + ids.length + " esercizi";
+  });
+})();
+</script>
+</body>
+</html>
