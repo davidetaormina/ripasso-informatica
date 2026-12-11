@@ -357,6 +357,9 @@ code, kbd, .code, .console, .vars, .frame-t, .tabs button {
   .vars td.tipo { white-space: normal; overflow-wrap: anywhere; max-width: 6.5em; min-width: 4.8em; }
   .arr .cella .ref { white-space: normal; }
 }
+.ani-b.inutile .ani-h { background: repeating-linear-gradient(45deg, var(--blue-soft) 0 5px, transparent 5px 10px); box-shadow: inset 0 0 0 2px var(--blue); border-style: dashed; }
+.legenda-an .inutile::before { background: repeating-linear-gradient(45deg, var(--blue) 0 3px, transparent 3px 6px); }
+.gara-r > b small { font: 500 .8rem/1 var(--f-ui); }
 </style>
 </head>
 <body>
@@ -836,11 +839,12 @@ int[] punti = {90, 45, 80, 60};
   }
   var ALGO = {
     bubble: function (v) {
-      var a = v.slice(), n = a.length, F = [], conf = 0, sc = 0, ok = {};
-      function fr(t, hl, ptr) { var h = {}; for (var k in ok) h[k] = "ok"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: a.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { confronti: conf, scambi: sc } }); }
+      var a = v.slice(), n = a.length, F = [], conf = 0, sc = 0, ok = {}, giri = 0;
+      function fr(t, hl, ptr) { var h = {}; for (var k in ok) h[k] = "ok"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: a.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { giri: giri, confronti: conf, scambi: sc } }); }
       fr("Parto dall'inizio. Confronto ogni elemento con quello <b>subito dopo</b>: se sono nell'ordine sbagliato li scambio.");
       for (var giro = 0; giro < n - 1; giro++) {
         var scambiato = false;
+        giri++;
         for (var j = 0; j < n - 1 - giro; j++) {
           conf++;
           var p = {}; p[j] = "j"; p[j + 1] = "j+1";
@@ -863,7 +867,50 @@ int[] punti = {90, 45, 80, 60};
         fr("Fine del giro " + (giro + 1) + ": il più grande tra quelli rimasti (" + a[n - 1 - giro] + ") è \"salito\" in fondo come una bolla. È al suo posto: non lo tocco più.");
       }
       ok[0] = 1;
-      fr("Ordinato! " + conf + " confronti e " + sc + " scambi.");
+      fr("Ordinato! " + giri + " giri, " + conf + " confronti e " + sc + " scambi.");
+      return F;
+    },
+    "bubble-semplice": function (v) {
+      var a = v.slice(), n = a.length, F = [], conf = 0, sc = 0, inu = 0, ok = {}, giri = 0, giaOrdinato = false;
+      function fr(t, hl, ptr) { var h = {}; for (var k in ok) h[k] = "ok"; for (k in hl) h[k] = hl[k]; F.push({ righe: [{ v: a.slice(), hl: h, ptr: ptr || {} }], testo: t, c: { giri: giri, confronti: conf, scambi: sc, "di cui inutili": inu } }); }
+      fr("Versione semplice: faccio sempre <b>" + (n - 1) + " giri</b> e in ogni giro confronto <b>tutte</b> le " + (n - 1) + " coppie vicine, senza farmi domande.");
+      for (var giro = 0; giro < n - 1; giro++) {
+        var scambiato = false;
+        giri++;
+        for (var j = 0; j < n - 1; j++) {
+          conf++;
+          var p = {}; p[j] = "j"; p[j + 1] = "j+1";
+          var h = {}; h[j] = "conf"; h[j + 1] = "conf";
+          var t0 = "Giro " + (giro + 1) + ": confronto <code>v[" + j + "]</code> = " + a[j] + " e <code>v[" + (j + 1) + "]</code> = " + a[j + 1] + ". ";
+          if (giaOrdinato || ok[j + 1]) {
+            inu++; h[j] = "conf inutile"; h[j + 1] = "conf inutile";
+            fr(t0 + (giaOrdinato ? "Confronto <b>inutile</b>: l'array è già ordinato, ma la versione semplice non lo sa e va avanti."
+                                 : "Confronto <b>inutile</b>: <code>v[" + (j + 1) + "]</code> è già al suo posto dai giri prima, ma la versione semplice lo ricontrolla lo stesso."), h, p);
+            continue;
+          }
+          if (a[j] > a[j + 1]) {
+            fr(t0 + a[j] + " &gt; " + a[j + 1] + ": <b>li scambio</b>.", h, p);
+            var t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; sc++; scambiato = true;
+            var h2 = {}; h2[j] = "scambio"; h2[j + 1] = "scambio";
+            fr("Scambiati: ora " + a[j] + " viene prima di " + a[j + 1] + ".", h2, p);
+          } else {
+            fr(t0 + "Sono già in ordine: non faccio niente.", h, p);
+          }
+        }
+        ok[n - 1 - giro] = 1;
+        if (!scambiato && !giaOrdinato) {
+          giaOrdinato = true;
+          for (var k = 0; k < n; k++) ok[k] = 1;
+          fr("Nel giro " + (giro + 1) + " non ho fatto <b>nessuno scambio</b>: l'array è già ordinato. " +
+             (giro < n - 2 ? "La versione semplice però non se ne accorge e fa lo stesso tutti i giri che mancano." : "Era comunque l'ultimo giro."));
+        } else if (!giaOrdinato) {
+          fr("Fine del giro " + (giro + 1) + ": " + a[n - 1 - giro] + " è arrivato al suo posto. Nella versione semplice però lo confronterò ancora in tutti i giri dopo.");
+        } else {
+          fr("Fine del giro " + (giro + 1) + ": un altro giro intero di confronti per niente.");
+        }
+      }
+      for (var k2 = 0; k2 < n; k2++) ok[k2] = 1;
+      fr("Ordinato! " + giri + " giri e " + conf + " confronti, ma <b>" + inu + " erano inutili</b>: la versione ottimizzata ne fa solo " + (conf - inu) + ".");
       return F;
     },
     selection: function (v) {
@@ -1025,7 +1072,7 @@ int[] punti = {90, 45, 80, 60};
 
   function Animazione(el) {
     var tipo = el.getAttribute("data-anima");
-    var barre = ["bubble", "selection", "insertion"].indexOf(tipo) >= 0;
+    var barre = ["bubble", "bubble-semplice", "selection", "insertion"].indexOf(tipo) >= 0;
     var cerca = tipo === "lineare" || tipo === "binaria";
     var n = +(el.getAttribute("data-n") || (barre ? 8 : cerca ? 12 : 6));
     var valori = (el.getAttribute("data-valori") || "").split(",").filter(Boolean).map(Number);
@@ -1121,9 +1168,11 @@ int[] punti = {90, 45, 80, 60};
   /* gara fra algoritmi: conta confronti e scambi sugli stessi numeri */
   function conta(nome, v) {
     var F = ALGO[nome](v), u = F[F.length - 1].c;
-    return { confronti: u.confronti, scambi: u.scambi !== undefined ? u.scambi : u.spostamenti };
+    return { confronti: u.confronti, scambi: u.scambi !== undefined ? u.scambi : u.spostamenti, giri: u.giri };
   }
+  var NOMI_GARA = { "bubble-semplice": "Bubble sort semplice", bubble: "Bubble sort ottimizzato", selection: "Selection sort", insertion: "Insertion sort" };
   $$("[data-gara]").forEach(function (el) {
+    var algo = (el.getAttribute("data-gara") || "bubble-semplice,bubble,selection,insertion").split(",");
     el.innerHTML = '<div class="ani"><div class="ani-ctrl">' +
       '<label class="ani-vel">Quanti numeri <select><option>8</option><option selected>20</option><option>50</option><option>100</option></select></label>' +
       '<button class="btn pri" data-g="caso" type="button">🎲 In ordine casuale</button>' +
@@ -1135,12 +1184,12 @@ int[] punti = {90, 45, 80, 60};
       var n = +sel.value, v = casuali(n, 99, false);
       if (modo === "ord") v.sort(function (a, b) { return a - b; });
       if (modo === "inv") v.sort(function (a, b) { return b - a; });
-      var ris = [["Bubble sort (con scambiato)", conta("bubble", v)], ["Selection sort", conta("selection", v)], ["Insertion sort", conta("insertion", v)]];
+      var ris = algo.map(function (a) { return [NOMI_GARA[a], conta(a, v)]; });
       var max = 1;
       ris.forEach(function (r) { max = Math.max(max, r[1].confronti, r[1].scambi); });
       out.innerHTML = '<p class="small muted">' + n + " numeri " + (modo === "ord" ? "già in ordine" : modo === "inv" ? "in ordine inverso" : "in ordine casuale") + ": " + esc(v.slice(0, 20).join(", ")) + (n > 20 ? ", …" : "") + "</p>" +
         ris.map(function (r) {
-          return '<div class="gara-r"><b>' + r[0] + '</b><div class="gara-b"><span style="width:' + 100 * r[1].confronti / max + '%" class="gc"></span><small>confronti: ' + r[1].confronti + "</small></div>" +
+          return '<div class="gara-r"><b>' + r[0] + (r[1].giri ? ' <small class="muted">(' + r[1].giri + (r[1].giri === 1 ? " giro" : " giri") + ")</small>" : "") + '</b><div class="gara-b"><span style="width:' + 100 * r[1].confronti / max + '%" class="gc"></span><small>confronti: ' + r[1].confronti + "</small></div>" +
             '<div class="gara-b"><span style="width:' + 100 * r[1].scambi / max + '%" class="gs"></span><small>' + (r[0].indexOf("Insertion") === 0 ? "spostamenti" : "scambi") + ": " + r[1].scambi + "</small></div></div>";
         }).join("");
     }
